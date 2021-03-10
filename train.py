@@ -30,9 +30,9 @@ def set_seed(seed):
 if __name__ == '__main__':
 
     parser = argparse.ArgumentParser()
-    parser.add_argument('-deterministic', action='store_true')
-    parser.add_argument('-experiment_folder')
-    parser.add_argument('-database_folder')
+    parser.add_argument('-deterministic',action='store_true')
+    parser.add_argument('-experiment_folder',default=None)
+    parser.add_argument('-database_folder',default=None)
 
     args = parser.parse_args()
     deterministic = args.deterministic
@@ -42,8 +42,8 @@ if __name__ == '__main__':
     if experiment_folder is None:
         experiment_folder = os.getcwd()
     database_folder = args.database_folder
-    if experiment_folder is None:
-        experiment_folder = './database/'
+    if database_folder is None:
+        database_folder = './database/'
     
     
     set_seed(1)
@@ -56,23 +56,28 @@ if __name__ == '__main__':
     
     figs_folder = f'{experiment_folder}/figs/'
     result_folder = f'{experiment_folder}/result/'
+    for folder in [figs_folder, result_folder]:
+        os.makedirs(folder, exist_ok=True)
+
     
     frequency = 2000 # Hz
-    filename = f'{database_folder:}/data_f02000_n01000.npy'
+    filename = f'{database_folder:}/data_f02000_n05000.npy'
     train_dataset = network.DeconvNetDataset(filename)
-    filename = f'{database_folder:}/data_f02000_n00250.npy'
+    filename = f'{database_folder:}/data_f02000_n00500.npy'
     valid_dataset = network.DeconvNetDataset(filename)
     
     loader_dict = dict(
-        num_workers=4, shuffle=False, batch_size=32,
+        num_workers=4, batch_size=200,
         )
     
-    train_loader = torch.utils.data.DataLoader(train_dataset,**loader_dict)
+    train_loader = torch.utils.data.DataLoader(train_dataset,**loader_dict, shuffle=True)
     valid_loader = torch.utils.data.DataLoader(valid_dataset,**loader_dict)
     
     
     model = network.sampleConv2D()
+
     gpus = 0
+    if torch.cuda.is_available(): gpus += 1
     
     # explicitly initiating the weights
     for layer in model.children():
@@ -119,12 +124,12 @@ if __name__ == '__main__':
     # visually evaluating the model for a sample case
     test_maps = train_dataset[100]
     
-    beamforming_map = test_maps[0].detach().numpy()
-    source_map = test_maps[1].detach().numpy()
+    beamforming_map = test_maps[0].detach().cpu().numpy()
+    source_map = test_maps[1].detach().cpu().numpy()
     
     model.eval()
     with torch.no_grad():
-        deconvoluted_map = model(test_maps[0].unsqueeze(0)).detach().numpy()
+        deconvoluted_map = model(test_maps[0].unsqueeze(0)).detach().cpu().numpy()
     
     
     scan_grid_n = 20

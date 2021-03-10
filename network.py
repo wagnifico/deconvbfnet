@@ -36,22 +36,41 @@ class sampleConv2D(nn.Module):
         super().__init__()
         
         layers = [
-            nn.Conv2d(1, 10, kernel_size=3, padding = 0),
+            nn.Conv2d(1, 16, kernel_size=7, padding=0),
+            nn.ReLU(inplace=True),
+            nn.ReflectionPad2d(3),
+
+            nn.Conv2d(16, 32, kernel_size=5, padding=0),
+            nn.ReLU(inplace=True),
+            nn.ReflectionPad2d(2),
+
+            nn.Conv2d(32, 64, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
-            nn.Conv2d(10, 20, kernel_size=3, padding=0),
+
+            nn.Conv2d(64, 32, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
-            nn.Conv2d(20, 10, kernel_size=3, padding=0),
+
+            nn.Conv2d(32, 16, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
-            nn.Conv2d(10, 1, kernel_size=1, padding=0),
+
+            nn.Conv2d(16, 8, kernel_size=3, padding=0),
+            nn.ReLU(inplace=True),
+            nn.ReflectionPad2d(1),
+
+            nn.Conv2d(8, 1, kernel_size=1, padding=0),
         ]
         
         self.encode = nn.Sequential(*layers)
 
     def forward(self, x):
         return self.encode(x)
+
+        # normalizing!
+        # y = self.encode(x)
+        # return y/torch.max(torch.abs(y))
 
 
 class PrintCallback(Callback):
@@ -66,18 +85,15 @@ class PrintCallback(Callback):
         self.convergence = []
     
     def on_train_epoch_end(self, trainer, pl_module, outputs):
-        # print(trainer.callback_metrics)
-        
         values = [
-            pl_module.current_epoch,
-            trainer.logged_metrics['train_loss'],
-            trainer.logged_metrics['val_loss'],
+            pl_module.current_epoch, 
+            trainer.logged_metrics['train_loss'].cpu(),# seding to cpu!
+            trainer.logged_metrics['val_loss'].cpu(),
             ]
         print('  {:06d} {:16.8e} {:16.8e}'.format(*values))
         self.convergence.append(values)
     
     def on_train_end(self, trainer, pl_module):
-        
         values = np.array(self.convergence)
         fig, ax = visualize.plot_convergence(
             values[:,0],values[:,1],values[:,2])
@@ -94,7 +110,7 @@ class DeconvNetModule(pl.LightningModule):
         self.model = model
     
     def configure_optimizers(self):
-        optimizer = torch.optim.Adam(self.parameters(), lr=1e-3)
+        optimizer = torch.optim.Adam(self.parameters(), lr=1e-4)
         return optimizer
     
     def _eval(self, batch, batch_idx):

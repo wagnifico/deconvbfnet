@@ -9,13 +9,17 @@ Generating a database with source map and classical beamforming mapping
 
 """
 
+import os
+
 import numpy as np
 import generator
 import beamformer
 
 if __name__ == '__main__':
     print('Generating synthetic microphone signals...')
-    data_folder = './database/'
+
+    cwd = os.getcwd()
+    data_folder = f'{cwd}/database/'
     
     # scanning grid
     # uniform square grid
@@ -41,7 +45,7 @@ if __name__ == '__main__':
     number_sources = [1, 10]
     
     
-    number_cases = 10
+    number_cases = 500
     data = np.zeros(
         (number_cases,2,scan_grid_n,scan_grid_n),dtype=np.float64)
     

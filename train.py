@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Wed Mar 10 09:49:23 2021
+
+@author: w.goncalves
+"""
+
+import os
+import random
+import argparse
+
+import numpy as np
+import torch
+import pytorch_lightning as pl
+from pytorch_lightning.callbacks import ModelCheckpoint
+
+import network
+import visualize
+
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    pl.seed_everything(seed)
+    
+    
+if __name__ == '__main__':
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-deterministic', action='store_true')
+    parser.add_argument('-experiment_folder')
+    parser.add_argument('-database_folder')
+
+    args = parser.parse_args()
+    deterministic = args.deterministic
+    # by default, consider the experiment folder as the directory where the
+    # script was called
+    experiment_folder = args.experiment_folder
+    if experiment_folder is None:
+        experiment_folder = os.getcwd()
+    database_folder = args.database_folder
+    if experiment_folder is None:
+        experiment_folder = './database/'
+    
+    
+    set_seed(1)
+    if deterministic:
+        print('Setting determinisitc flags')
+        torch.set_deterministic(True)
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
+    
+    
+    figs_folder = f'{experiment_folder}/figs/'
+    result_folder = f'{experiment_folder}/result/'
+    
+    frequency = 2000 # Hz
+    filename = f'{database_folder:}/data_f02000_n01000.npy'
+    train_dataset = network.DeconvNetDataset(filename)
+    filename = f'{database_folder:}/data_f02000_n00250.npy'
+    valid_dataset = network.DeconvNetDataset(filename)
+    
+    loader_dict = dict(
+        num_workers=4, shuffle=False, batch_size=32,
+        )
+    
+    train_loader = torch.utils.data.DataLoader(train_dataset,**loader_dict)
+    valid_loader = torch.utils.data.DataLoader(valid_dataset,**loader_dict)
+    
+    
+    model = network.sampleConv2D()
+    gpus = 0
+    
+    # explicitly initiating the weights
+    for layer in model.children():
+        try:
+            torch.nn.init.kaiming_uniform_(layer.weight)
+        except(AttributeError):
+            pass # padding has no initialization
+    
+    
+    checkpoint_callback = ModelCheckpoint(
+        dirpath=f'{result_folder}',
+        filename='test-{epoch:02d}-{val_loss:.2f}',
+        # save_best_only=True,
+        # save_top_k=0,
+        verbose=True,
+        monitor='val_loss',
+        mode='min',
+        period=10,
+        save_last=True,
+    )
+    
+    
+    
+    max_epochs = 100
+    trainer = pl.Trainer(
+        max_epochs=max_epochs,
+        callbacks=[network.PrintCallback(figs_folder)],
+        checkpoint_callback=checkpoint_callback,
+        gpus=gpus,
+        progress_bar_refresh_rate=0,
+        logger=None,
+        deterministic=deterministic
+        )
+    
+    module = network.DeconvNetModule(model)
+    trainer.fit(
+        module,
+        train_dataloader=train_loader,
+        val_dataloaders=valid_loader,
+        )
+    
+    
+    
+    # visually evaluating the model for a sample case
+    test_maps = train_dataset[100]
+    
+    beamforming_map = test_maps[0].detach().numpy()
+    source_map = test_maps[1].detach().numpy()
+    
+    model.eval()
+    with torch.no_grad():
+        deconvoluted_map = model(test_maps[0].unsqueeze(0)).detach().numpy()
+    
+    
+    scan_grid_n = 20
+    scan_grid_shape = [scan_grid_n,scan_grid_n]
+    number_scan_points = scan_grid_n*scan_grid_n
+    scan_x = np.linspace(-0.5,0.5,num=scan_grid_n)
+    scan_y = scan_x.copy()
+    scan_X, scan_Y = np.meshgrid(scan_x,scan_y)
+    
+    
+    fig, ax, beam_mesh = visualize.plot_grid(
+            scan_X,scan_Y,
+            source_map.reshape((scan_grid_n,scan_grid_n))
+            )
+    visualize.add_colorbar(fig,beam_mesh,label='source map')
+    fig.savefig(f'{figs_folder:}/sample_objective.png',dpi=300)
+    
+    
+    fig, ax, beam_mesh = visualize.plot_grid(
+            scan_X,scan_Y,
+            beamforming_map.reshape((scan_grid_n,scan_grid_n))
+            )
+    visualize.add_colorbar(fig,beam_mesh,label='normalized beamforming map')
+    fig.savefig(f'{figs_folder:}/sample_input.png',dpi=300)
+    
+    
+    fig, ax, beam_mesh = visualize.plot_grid(
+            scan_X,scan_Y,
+            deconvoluted_map.reshape((scan_grid_n,scan_grid_n))
+            )
+    visualize.add_colorbar(fig,beam_mesh,label='deconvoluted beamforming map')
+    fig.savefig(f'{figs_folder:}/sample_result_raw.png',dpi=300)
+    # forcing 0 to 1 colormap limits so it is the same as the objective
+    beam_mesh.set_clim(0,1)
+    fig.savefig(f'{figs_folder:}/sample_result.png',dpi=300)
+    
+    # trainer.test()
+    
+    
+    
+    
+    
+
+    print("#"*72)
+

@@ -161,10 +161,13 @@ if __name__ == '__main__':
         results = pool.map(func=calc, iterable=cases_list,)
     
     # concatenating input (beamformed map) and output (source map)
+    index_case = 0
     for result in results:
-        for i, (beam_map, source_map) in enumerate(result):
-            data[i,0,:,:] = beam_map
-            data[i,1,:,:] = source_map
+        for (beam_map, source_map) in result:
+            data[index_case,0,:,:] = beam_map
+            data[index_case,1,:,:] = source_map
+            
+            index_case += 1
     
     filename = f'{data_folder:}/{filename}.npy'
     print(f'\nSaving file\n {filename}')

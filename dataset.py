@@ -27,21 +27,11 @@ class DeconvNetDataset(Dataset):
         # adding extra dimension (single channel)
         data_pt = data_pt.unsqueeze(2)
         
-        # norm = lambda X: (X - torch.mean(X))/torch.std(X)
-        norm = lambda X: (X - torch.mean(X))/torch.max(torch.abs(X))
-        
+        # normalizing the beamforming map
+        norm = lambda X: (X - torch.mean(X))/torch.max(torch.abs(X))        
         # doing in a loop so I'm sure it works, later do it smarter
         for n in range(n_cases):
             data_pt[n,0,0,:,:] = norm(data_pt[n,0,0,:,:])
-            
-            # multiplying the source mqpping by the number of grid points
-            # so the null solution is not advantageous?
-            # data_pt[n,1,0,:,:] = data_pt[n,1,0,:,:]*torch.max(data_pt[n,0,0,:,:])
-
-            # adpating target to HingeEmbeddingLoss
-            # orig_target = data_pt[n,1,0,:,:]
-            # orig_target[ orig_target == 0] = -1
-            # data_pt[n,1,0,:,:] = orig_target
             
         self.data = data_pt
     

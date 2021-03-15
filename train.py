@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created on Wed Mar 10 09:49:23 2021
 
-@author: w.goncalves
+Training script
+
+Wagner
+2021-03-15
+
 """
 
 import os
@@ -34,6 +37,7 @@ if __name__ == '__main__':
     parser.add_argument('-deterministic',action='store_true')
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-epochs',default=100,type=int)
 
     args = parser.parse_args()
     deterministic = args.deterministic
@@ -54,19 +58,19 @@ if __name__ == '__main__':
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
     
-    
     figs_folder = f'{experiment_folder}/figs/'
     result_folder = f'{experiment_folder}/result/'
     for folder in [figs_folder, result_folder]:
         os.makedirs(folder, exist_ok=True)
 
-    
-    frequency = 2000 # Hz
+    max_epochs = args.epochs
+
     filename = f'{database_folder:}/training.npy'
     train_dataset = dataset.DeconvNetDataset(filename)
     filename = f'{database_folder:}/validation.npy'
     valid_dataset = dataset.DeconvNetDataset(filename)
     
+
     loader_dict = dict(
         num_workers=4, batch_size=200,
         )
@@ -89,7 +93,6 @@ if __name__ == '__main__':
         except(AttributeError):
             pass # padding has no initialization
     
-    
     checkpoint_callback = ModelCheckpoint(
         dirpath=f'{result_folder}',
         filename='test-{epoch:02d}-{val_loss:.2f}',
@@ -102,9 +105,6 @@ if __name__ == '__main__':
         save_last=True,
     )
     
-    
-    
-    max_epochs = 50
     trainer = pl.Trainer(
         max_epochs=max_epochs,
         callbacks=[network.PrintCallback(figs_folder)],

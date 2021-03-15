@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created on Tue Mar  9 10:11:59 2021
+Simple convolutional neural network to be used to deconvolute
+beamforming maps
 
-@author: w.goncalves
-
-
-Simple convolutional neural network to be used to deconvolute beamforming
-maps
-
-Neural network and callbacks
-
+Neural network architecture and callbacks
 
 Wagner
 2021-03-09
@@ -67,10 +61,6 @@ class sampleConv2D(nn.Module):
     def forward(self, x):
         return self.encode(x)
 
-        # normalizing!
-        # y = self.encode(x)
-        # return y/torch.max(torch.abs(y))
-
 
 class PrintCallback(Callback):
     
@@ -86,7 +76,7 @@ class PrintCallback(Callback):
     def on_train_epoch_end(self, trainer, pl_module, outputs):
         values = [
             pl_module.current_epoch, 
-            trainer.logged_metrics['train_loss'].cpu(),# seding to cpu!
+            trainer.logged_metrics['train_loss'].cpu(), # seding to cpu!
             trainer.logged_metrics['val_loss'].cpu(),
             ]
         print('  {:06d} {:16.8e} {:16.8e}'.format(*values))
@@ -107,7 +97,7 @@ class DeconvNetModule(pl.LightningModule):
     def __init__(self, model):
         super().__init__()
         self.model = model
-        self.loss = torch.nn.HingeEmbeddingLoss(reduction='mean')
+        self.loss = torch.nn.MSELoss(reduction='mean')
     
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(self.parameters(), lr=1e-4)
@@ -116,29 +106,7 @@ class DeconvNetModule(pl.LightningModule):
     def _eval(self, batch, batch_idx):
         x, y = batch
         y_hat = self.model(x)
-        
-        #loss = F.mse_loss(y_hat, y, reduction='mean')
-        # loss = F.l1_loss(y_hat, y, reduction='sum')
         loss = self.loss(y_hat, y)
-        
-        # inversing the objective to calculate the loss
-        # ref_value = torch.max(y)
-        # idx_ref = torch.argmax(y)
-        # y[y < ref_value] = ref_value/y
-        # y[idx_ref] = (1-ref_value)/ref_value
-        
-        # ref_value = torch.max(y_hat)
-        # idx_ref = torch.argmax(y_hat)
-        # y_hat[y_hat < ref_value] = ref_value/y_hat
-        # y_hat[idx_ref] = (1-ref_value)/ref_value
-        
-        # loss = F.mse_loss(y_hat, y, reduction='mean')
-        
-        
-        
-        # inverse as error?
-        # penalizing for the zeros and not for the ones!
-        
         return loss
     
     def training_step(self, batch, batch_idx):

@@ -22,7 +22,6 @@ import numpy as np
 import torch
 from torch import nn
 import torch.nn.functional as F
-from torch.utils.data import Dataset
 
 import pytorch_lightning as pl
 from pytorch_lightning.callbacks import Callback
@@ -37,23 +36,23 @@ class sampleConv2D(nn.Module):
         
         layers = [
             nn.Conv2d(1, 16, kernel_size=5, padding=0),
-            # nn.ReLU(inplace=True),
+            nn.ReLU(inplace=True),
             nn.ReflectionPad2d(2),
 
             nn.Conv2d(16, 32, kernel_size=5, padding=0),
-            # nn.ReLU(inplace=True),
+            nn.ReLU(inplace=True),
             nn.ReflectionPad2d(2),
 
             nn.Conv2d(32, 64, kernel_size=3, padding=0),
-            # nn.ReLU(inplace=True),
+            nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
 
             nn.Conv2d(64, 32, kernel_size=3, padding=0),
-            # nn.ReLU(inplace=True),
+            nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
 
             nn.Conv2d(32, 16, kernel_size=3, padding=0),
-            # nn.ReLU(inplace=True),
+            nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
 
             nn.Conv2d(16, 8, kernel_size=3, padding=0),
@@ -108,6 +107,7 @@ class DeconvNetModule(pl.LightningModule):
     def __init__(self, model):
         super().__init__()
         self.model = model
+        self.loss = torch.nn.HingeEmbeddingLoss(reduction='mean')
     
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(self.parameters(), lr=1e-4)
@@ -118,7 +118,8 @@ class DeconvNetModule(pl.LightningModule):
         y_hat = self.model(x)
         
         #loss = F.mse_loss(y_hat, y, reduction='mean')
-        loss = F.l1_loss(y_hat, y, reduction='sum')
+        # loss = F.l1_loss(y_hat, y, reduction='sum')
+        loss = self.loss(y_hat, y)
         
         # inversing the objective to calculate the loss
         # ref_value = torch.max(y)
@@ -150,36 +151,4 @@ class DeconvNetModule(pl.LightningModule):
         self.log('val_loss', loss)
         return loss
 
-
-class DeconvNetDataset(Dataset):
-    
-    def __init__(self, filename):
-        data_np = np.load(filename)
-        
-        n_cases, _, grid_nx, grid_y = data_np.shape
-        
-        # splitting the different cases
-        # batch, (in, output), channel, nx, ny
-        data_pt = torch.tensor(data_np, dtype=torch.float32)
-        # adding extra dimension (single channel)
-        data_pt = data_pt.unsqueeze(2)
-        
-        # norm = lambda X: (X - torch.mean(X))/torch.std(X)
-        norm = lambda X: (X - torch.mean(X))/torch.max(torch.abs(X))
-        
-        # doing in a loop so I'm sure it works, later do it smarter
-        for n in range(n_cases):
-            data_pt[n,0,0,:,:] = norm(data_pt[n,0,0,:,:])
-            
-            # multiplying the source mqpping by the number of grid points
-            # so the null solution is not advantageous?
-            # data_pt[n,1,0,:,:] = data_pt[n,1,0,:,:]*torch.max(data_pt[n,0,0,:,:])
-            
-        self.data = data_pt
-    
-    def __len__(self):
-        return self.data.shape[0]
-    
-    def __getitem__(self, idx):
-        return self.data[idx,0], self.data[idx,1]
 

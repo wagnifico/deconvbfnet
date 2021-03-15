@@ -17,6 +17,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 
 import network
 import visualize
+import dataset
 
 
 def set_seed(seed):
@@ -62,9 +63,9 @@ if __name__ == '__main__':
     
     frequency = 2000 # Hz
     filename = f'{database_folder:}/training.npy'
-    train_dataset = network.DeconvNetDataset(filename)
+    train_dataset = dataset.DeconvNetDataset(filename)
     filename = f'{database_folder:}/validation.npy'
-    valid_dataset = network.DeconvNetDataset(filename)
+    valid_dataset = dataset.DeconvNetDataset(filename)
     
     loader_dict = dict(
         num_workers=4, batch_size=200,

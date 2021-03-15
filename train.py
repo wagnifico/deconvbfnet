@@ -61,17 +61,19 @@ if __name__ == '__main__':
 
     
     frequency = 2000 # Hz
-    filename = f'{database_folder:}/data_f02000_n05000.npy'
+    filename = f'{database_folder:}/training.npy'
     train_dataset = network.DeconvNetDataset(filename)
-    filename = f'{database_folder:}/data_f02000_n00500.npy'
+    filename = f'{database_folder:}/validation.npy'
     valid_dataset = network.DeconvNetDataset(filename)
     
     loader_dict = dict(
         num_workers=4, batch_size=200,
         )
     
-    train_loader = torch.utils.data.DataLoader(train_dataset,**loader_dict, shuffle=True)
-    valid_loader = torch.utils.data.DataLoader(valid_dataset,**loader_dict)
+    train_loader = torch.utils.data.DataLoader(
+        train_dataset,**loader_dict, shuffle=True)
+    valid_loader = torch.utils.data.DataLoader(
+        valid_dataset,**loader_dict)
     
     
     model = network.sampleConv2D()

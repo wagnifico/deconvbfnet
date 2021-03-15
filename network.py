@@ -36,24 +36,24 @@ class sampleConv2D(nn.Module):
         super().__init__()
         
         layers = [
-            nn.Conv2d(1, 16, kernel_size=7, padding=0),
-            nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(3),
+            nn.Conv2d(1, 16, kernel_size=5, padding=0),
+            # nn.ReLU(inplace=True),
+            nn.ReflectionPad2d(2),
 
             nn.Conv2d(16, 32, kernel_size=5, padding=0),
-            nn.ReLU(inplace=True),
+            # nn.ReLU(inplace=True),
             nn.ReflectionPad2d(2),
 
             nn.Conv2d(32, 64, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
+            # nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
 
             nn.Conv2d(64, 32, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
+            # nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
 
             nn.Conv2d(32, 16, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
+            # nn.ReLU(inplace=True),
             nn.ReflectionPad2d(1),
 
             nn.Conv2d(16, 8, kernel_size=3, padding=0),
@@ -117,15 +117,21 @@ class DeconvNetModule(pl.LightningModule):
         x, y = batch
         y_hat = self.model(x)
         
-        loss = F.mse_loss(y_hat, y, reduction='mean')
+        #loss = F.mse_loss(y_hat, y, reduction='mean')
+        loss = F.l1_loss(y_hat, y, reduction='sum')
         
         # inversing the objective to calculate the loss
-        # y[y < 0] = 1/torch.max(y)
-        # y_inv = 1/y
-        # y_hat[y_hat < 0] = 1/torch.max(y_hat)
-        # y_hat_inv = 1/y_hat
+        # ref_value = torch.max(y)
+        # idx_ref = torch.argmax(y)
+        # y[y < ref_value] = ref_value/y
+        # y[idx_ref] = (1-ref_value)/ref_value
         
-        # loss = F.mse_loss(y_hat_inv, y_inv, reduction='mean')
+        # ref_value = torch.max(y_hat)
+        # idx_ref = torch.argmax(y_hat)
+        # y_hat[y_hat < ref_value] = ref_value/y_hat
+        # y_hat[idx_ref] = (1-ref_value)/ref_value
+        
+        # loss = F.mse_loss(y_hat, y, reduction='mean')
         
         
         

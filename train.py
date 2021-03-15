@@ -36,8 +36,8 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
     deterministic = args.deterministic
-    # by default, consider the experiment folder as the directory where the
-    # script was called
+    # by default, consider the experiment folder as the directory where
+    # the script was called
     experiment_folder = args.experiment_folder
     if experiment_folder is None:
         experiment_folder = os.getcwd()
@@ -103,7 +103,7 @@ if __name__ == '__main__':
     
     
     
-    max_epochs = 100
+    max_epochs = 50
     trainer = pl.Trainer(
         max_epochs=max_epochs,
         callbacks=[network.PrintCallback(figs_folder)],
@@ -124,7 +124,7 @@ if __name__ == '__main__':
     
     
     # visually evaluating the model for a sample case
-    test_maps = train_dataset[100]
+    test_maps = train_dataset[50]
     
     beamforming_map = test_maps[0].detach().cpu().numpy()
     source_map = test_maps[1].detach().cpu().numpy()
@@ -154,7 +154,8 @@ if __name__ == '__main__':
             scan_X,scan_Y,
             beamforming_map.reshape((scan_grid_n,scan_grid_n))
             )
-    visualize.add_colorbar(fig,beam_mesh,label='normalized beamforming map')
+    visualize.add_colorbar(
+        fig,beam_mesh,label='normalized beamforming map')
     fig.savefig(f'{figs_folder:}/sample_input.png',dpi=300)
     
     
@@ -162,7 +163,8 @@ if __name__ == '__main__':
             scan_X,scan_Y,
             deconvoluted_map.reshape((scan_grid_n,scan_grid_n))
             )
-    visualize.add_colorbar(fig,beam_mesh,label='deconvoluted beamforming map')
+    visualize.add_colorbar(
+        fig,beam_mesh,label='deconvoluted beamforming map')
     fig.savefig(f'{figs_folder:}/sample_result_raw.png',dpi=300)
     # forcing 0 to 1 colormap limits so it is the same as the objective
     beam_mesh.set_clim(0,1)

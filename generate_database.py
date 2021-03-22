@@ -37,7 +37,7 @@ import sys
 
 import numpy as np
 
-sys.path.append('/home/daep/w.goncalves/Science/dev/beamforming/beamlib/')
+sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
 
 def calc(n_cases,number_sources,frequency,grid,signal_generator):

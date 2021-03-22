@@ -33,24 +33,22 @@ import os
 import multiprocessing
 import argparse
 import functools
+import sys
 
 import numpy as np
 
-import generator
-import beamformer
+sys.path.append('/home/daep/w.goncalves/Science/dev/beamforming/beamlib/')
+import beamlib
 
-
-def calc(n_cases,number_sources,frequency,amplitude):
+def calc(n_cases,number_sources,frequency,grid,signal_generator):
     """ Function to define a random source distribution and calculate
     the beamforming map.
     
-    Consider fixed frequency and fixed amplitude, sinusoidal ponctual
-    monopoles (coherent)
+    Consider fixed frequency and fixed amplitude.
     
     Since it is callled using multiprocessing, the initial state is the same.
     In order to generate random cases, random number seed must be changed.
     Using the process PID for that.
-    
     
     ARGUMENTS
     ----------
@@ -58,7 +56,8 @@ def calc(n_cases,number_sources,frequency,amplitude):
         n_cases: number of input-output fields to be generated
         number_sources: tuple with min-max number of sources
         frequency: frequency of the sources, Hz
-        amplitude: amplitude of the sources
+        grid: grid class instance
+        signal_generator: signal class with used to generate the signals
     
     
     RETURNS
@@ -71,7 +70,11 @@ def calc(n_cases,number_sources,frequency,amplitude):
     # using the process PID as seed for the random number generator
     process = multiprocessing.current_process()
     np.random.seed(process.pid)
-        
+    
+    number_scan_points = grid.N
+    scan_grid_shape = [int(np.sqrt(number_scan_points))]*2
+    
+    
     worker_number = \
         int(multiprocessing.current_process().name.split('-')[-1])
     cases = []
@@ -84,25 +87,21 @@ def calc(n_cases,number_sources,frequency,amplitude):
         index_sources = np.random.choice(
             number_scan_points, size=n_sources, replace=False)
         
-        sources_pos = scan_coordinates[index_sources,:]
+        sources_pos = grid.coordinates[index_sources,:]
         
         source_map = np.zeros((number_scan_points))
         for i in index_sources:
             source_map[i] = 1.0
         source_map = source_map.reshape(scan_grid_shape)
+
+        # coherent sources
+        signal_generator.update(sources_pos,frequencies=2000)
+        # calculate cross-spectral matrix (CSM)
+        signal_generator.calc_CSM()
         
-        signal_generator = generator.SignalGenerator(
-            microphones=microphones,
-            sources=sources_pos,
-            frequencies=[frequency],
-            c0=343,
-            amplitudes=amplitude,
-            )
-        
-        beam_map = beamformer.conventional(
-            signal_generator.signal,frequency,
-            scan_coordinates,microphones,
-            ).reshape(scan_grid_shape)
+        # performing the beamforming calculation
+        beam_map = method.solve(signal_generator.CSM)
+        beam_map = np.abs(beam_map).reshape(scan_grid_n,scan_grid_n)
     
         if index_case % 10 == 0:
             print(f'{worker_number:d} - {index_case:05d}/{n_cases:05d}')
@@ -145,24 +144,6 @@ if __name__ == '__main__':
     # min to max number of sources
     number_sources = [args.min, args.max]
     
-    # scanning grid
-    # uniform square grid
-    scan_grid_shape = [scan_grid_n,scan_grid_n]
-    number_scan_points = scan_grid_n*scan_grid_n
-    scan_x = np.linspace(-0.5,0.5,num=scan_grid_n)
-    scan_y = scan_x.copy()
-    
-    scan_X, scan_Y = np.meshgrid(scan_x,scan_y)
-    scan_Z = scan_X.copy()*0 + 0.0
-    
-    # flatten coordinates
-    scan_coordinates = np.vstack(
-        [arr.reshape(number_scan_points) for arr in (scan_X,scan_Y,scan_Z)]
-        ).T
-    
-    antenna = generator.MicrophoneArray()
-    microphones, number_microphones = antenna.underbrink(z=1.2)
-    
     # split the cases equally among the workers
     cases_per_worker = number_cases // number_workers
     cases_list = [cases_per_worker for i in range(number_workers)]
@@ -174,9 +155,22 @@ if __name__ == '__main__':
             index_to_add += 1
         cases_list[index_to_add] += 1
     
-    data = np.zeros(
-        (number_cases,2,scan_grid_n,scan_grid_n),dtype=np.float64)
     
+    # Defining the microphone array
+    # Underbrink with 65 microphones, placed at 1.2 meters from
+    # the focal plan
+    array = beamlib.arrays.Underbrink(
+        Na=8, Nm=8, v=5*np.pi/16, r0=0.1, rmax=0.5,
+        array_center=[0,0], z=1.2, center_mic=True,
+        )
+    
+    # Defining the the scanning grid
+    # Uniform square mesh, from -0.5 to 0.5 with 15 points on each side
+    grid = beamlib.scan.Uniform(
+        n=scan_grid_n,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
+    
+    method = beamlib.imaging.ConventionalBF(
+        array=array,grid=grid,frequency=2000)
     
     
     print('Generating synthetic microphone signals...\n')
@@ -184,16 +178,28 @@ if __name__ == '__main__':
     print(f'number of workers: {number_workers:d}')
     print(f'cases per worker: {cases_list}\n')
     
+    # signal generator instance with a source on the center, to be 
+    # update later
+    signal_generator = beamlib.signal.TonalMonopole(
+        array=array,sources=[0,0,0],
+        frequencies=frequency,c0=343,amplitudes=1.0,
+        )
+    
     # calculating the database in parallel
     calc_beam = functools.partial(
-        calc, number_sources=number_sources, frequency=frequency,
-        amplitude=1.0)
+        calc,
+        number_sources=number_sources,
+        signal_generator=signal_generator,
+        grid=grid,
+        )
     
     with multiprocessing.Pool(processes=number_workers) as pool:
         results = pool.map(func=calc_beam, iterable=cases_list,)
     
     # concatenating input (beamformed map) and output (source map)
     index_case = 0
+    data = np.zeros(
+        (number_cases,2,scan_grid_n,scan_grid_n),dtype=np.float64)
     for result in results:
         for (beam_map, source_map) in result:
             data[index_case,0,:,:] = beam_map

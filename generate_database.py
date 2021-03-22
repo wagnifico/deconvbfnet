@@ -133,6 +133,9 @@ if __name__ == '__main__':
     
     
     frequency = args.frequency # frequency of source, Hz
+    # for now, using the same source and beamforming frequency
+    source_frequency = frequency
+    bf_frequency = frequency
     number_workers = args.workers
     number_cases = args.n
     
@@ -182,13 +185,14 @@ if __name__ == '__main__':
     # update later
     signal_generator = beamlib.signal.TonalMonopole(
         array=array,sources=[0,0,0],
-        frequencies=frequency,c0=343,amplitudes=1.0,
+        frequencies=source_frequency,c0=343,amplitudes=1.0,
         )
     
     # calculating the database in parallel
     calc_beam = functools.partial(
         calc,
         number_sources=number_sources,
+        frequency=bf_frequency,
         signal_generator=signal_generator,
         grid=grid,
         )

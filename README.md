@@ -9,10 +9,11 @@ Wagner Gonçalves Pinto
 
 Example of script used to generate a database:
 
-```
+```shell
 #!/bin/bash
 
 LIB_FOLDER='/users/p20035/goncalve/dev/deeplearning/deconvnet'
+export BEAMLIB_LIB_FOLDER='/users/p20035/goncalve/dev/beamforming/beamlib'
 
 python "${LIB_FOLDER}/generate_database.py" \
     -n=100 -min=1 -max=1 -workers=9 -filename=testing
@@ -24,7 +25,7 @@ python "${LIB_FOLDER}/generate_database.py" \
 
 Example of script used to train the model:
 
-```
+```shell
 #!/bin/bash
 
 LIB_FOLDER='/users/p20035/goncalve/dev/deeplearning/deconvnet'

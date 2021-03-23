@@ -65,7 +65,6 @@ def plot_grid(X, Y, A):
         extent=[grid_x[0]-dx/2,grid_x[-1]+dx/2,
                 grid_y[0]-dy/2,grid_y[-1]+dy/2],
         origin='lower',
-        vmin=-15, vmax=0,
         )
     
     ax.xaxis.set_minor_locator(FixedLocator(x_grid_limits))

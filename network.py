@@ -29,29 +29,31 @@ class sampleConv2D(nn.Module):
         super().__init__()
         
         layers = [
-            nn.Conv2d(1, 16, kernel_size=5, padding=0),
-            nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(2),
 
-            nn.Conv2d(16, 32, kernel_size=5, padding=0),
+            nn.ReflectionPad2d(1),
+
+            nn.Conv2d(1, 16, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(2),
+
+            nn.Conv2d(16, 32, kernel_size=3, padding=0),
+            nn.ReLU(inplace=True),
+            nn.ReflectionPad2d(1),
 
             nn.Conv2d(32, 64, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(1),
+            nn.ReplicationPad2d(1),
 
             nn.Conv2d(64, 32, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(1),
+            nn.ReplicationPad2d(1),
 
             nn.Conv2d(32, 16, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(1),
+            nn.ReplicationPad2d(1),
 
             nn.Conv2d(16, 8, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(1),
+            nn.ReplicationPad2d(1),
 
             nn.Conv2d(8, 1, kernel_size=1, padding=0),
         ]
@@ -97,11 +99,16 @@ class DeconvNetModule(pl.LightningModule):
     def __init__(self, model):
         super().__init__()
         self.model = model
-        self.loss = torch.nn.MSELoss(reduction='mean')
+        self.loss = torch.nn.MSELoss(reduction='sum')
     
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(self.parameters(), lr=1e-4)
-        return optimizer
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode='min', factor=0.1, patience=10, threshold=0.0001,
+            threshold_mode='rel', cooldown=0, min_lr=0, eps=1e-08,
+            verbose=True)
+        return dict(
+            optimizer=optimizer,scheduler=scheduler,monitor='train_loss')
     
     def _eval(self, batch, batch_idx):
         x, y = batch

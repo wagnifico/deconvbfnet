@@ -80,7 +80,6 @@ if __name__ == '__main__':
     valid_loader = torch.utils.data.DataLoader(
         valid_dataset,**loader_dict)
     
-    
     model = network.sampleConv2D()
 
     gpus = 0
@@ -122,66 +121,18 @@ if __name__ == '__main__':
         val_dataloaders=valid_loader,
         )
     
-    
-    
     # visually evaluating the model for a sample case
     for sample_index in [10,20,30,40,50,100]:
         test_maps = train_dataset[sample_index]
-        
-        beamforming_map = test_maps[0].detach().cpu().numpy()
-        source_map = test_maps[1].detach().cpu().numpy()
-        
-        model.eval()
+        filename = f'{figs_folder:}/results_{sample_index:02d}.png'       
+        beamforming_map, source_map = test_maps
         with torch.no_grad():
-            deconvoluted_map = model(test_maps[0].unsqueeze(0)).detach().cpu().numpy()
-        
-        
-        scan_grid_n = 20
-        scan_grid_shape = [scan_grid_n,scan_grid_n]
-        number_scan_points = scan_grid_n*scan_grid_n
-        scan_x = np.linspace(-0.5,0.5,num=scan_grid_n)
-        scan_y = scan_x.copy()
-        scan_X, scan_Y = np.meshgrid(scan_x,scan_y)
-        
-        
-        fig, ax, beam_mesh = visualize.plot_grid(
-                scan_X,scan_Y,
-                source_map.reshape((scan_grid_n,scan_grid_n))
-                )
-        visualize.add_colorbar(fig,beam_mesh,label='source map')
-        fig.savefig(
-            f'{figs_folder:}/sample_objective{sample_index:02d}.png',dpi=300)
-        
-        
-        fig, ax, beam_mesh = visualize.plot_grid(
-                scan_X,scan_Y,
-                beamforming_map.reshape((scan_grid_n,scan_grid_n))
-                )
-        visualize.add_colorbar(
-            fig,beam_mesh,label='normalized beamforming map')
-        fig.savefig(
-            f'{figs_folder:}/sample_input{sample_index:02d}.png',dpi=300)
-        
-        
-        fig, ax, beam_mesh = visualize.plot_grid(
-                scan_X,scan_Y,
-                deconvoluted_map.reshape((scan_grid_n,scan_grid_n))
-                )
-        visualize.add_colorbar(
-            fig,beam_mesh,label='deconvoluted beamforming map')
-        fig.savefig(
-            f'{figs_folder:}/sample_result_raw{sample_index:02d}.png',dpi=300)
-        # forcing 0 to 1 colormap limits so it is the same as the objective
-        beam_mesh.set_clim(0,1)
-        fig.savefig(
-            f'{figs_folder:}/sample_result{sample_index:02d}.png',dpi=300)
-    
+            deconvoluted_map = model(beamforming_map.unsqueeze(0))
+
+        visualize.plot_evaluation(
+            beamforming_map,source_map,deconvoluted_map,filename)
+
     # trainer.test()
     
-    
-    
-    
-    
-
     print("#"*72)
 

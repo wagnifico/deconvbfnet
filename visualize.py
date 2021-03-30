@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created on Wed Mar 10 09:15:53 2021
 
-@author: w.goncalves
+Functions for plotting the results
+
 """
 
 import numpy as np
@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator
 
 FIGURE_SIZE=(8/2.54,6/2.54)
-FIGURE_SIZE_LARGE=(18/2.54,5/2.54)
+FIGURE_SIZE_LARGE=(16/2.54,5/2.54)
 
 def plot_convergence(epochs,train_loss,val_loss):
     """ Creating a plot with the convergence
@@ -96,7 +96,20 @@ def add_colorbar(fig,mappable,ax=None,label=None,**kwargs):
 
 def plot_evaluation(x,y,y_hat,filename):
     """ Creating a plot with input, target and output maps
+    
+    ARGUMENTS
+    ----------
+    
+        x: tensor with a batch of inputs, format (batch,1,nx,ny)
+        y: tensor with a batch of target, format (batch,1,nx,ny)
+        y_hat: tensor with a batch of estimations, format (batch,1,nx,ny)
+        filename: string with file format indicating the filename, must
+                  include a place to indicate the number of the test pair
+    
+    
     """
+    
+    # using a single figure to avoid memory overload
     fig, axs = plt.subplots(
         nrows=1,ncols=3,
         figsize=FIGURE_SIZE_LARGE,
@@ -104,45 +117,45 @@ def plot_evaluation(x,y,y_hat,filename):
         )
 
     scan_grid_n = x.shape[-1]
-
+    
     # sending to the CPU and reshaping to 2D arrays
     prepare_to_plot = lambda a: a.detach().cpu().numpy().reshape(
         (scan_grid_n,scan_grid_n))
-
-    source_map = prepare_to_plot(y)
-    beamforming_map = prepare_to_plot(x)
-    deconvoluted_map = prepare_to_plot(y_hat)
     
-    scan_grid_shape = [scan_grid_n,scan_grid_n]
-    number_scan_points = scan_grid_n*scan_grid_n
-    scan_x = np.linspace(-0.5,0.5,num=scan_grid_n)
-    scan_y = scan_x.copy()
-    scan_X, scan_Y = np.meshgrid(scan_x,scan_y)
+    labels = ('source map','beamforming map','deconvoluted map')
     
-    _, _, source_image = plot_grid(
-            scan_X,scan_Y,source_map,
-            ax=axs[0],
-            )
-    add_colorbar(
-        fig,source_image,label='source map',ax=axs[0],
-        shrink=0.5)
+    index = 0
+    # loop for all the cases in batch
+    for inp, target, out in zip(x,y,y_hat):
+        data = [
+            prepare_to_plot(target),
+            prepare_to_plot(inp),
+            prepare_to_plot(out)
+            ]
+        if index == 0:
+            scan_x = np.linspace(-0.5,0.5,num=scan_grid_n)
+            scan_y = scan_x.copy()
+            scan_X, scan_Y = np.meshgrid(scan_x,scan_y)
+            
+            images = []
+            for arr, ax, label in zip(data,axs,labels):
+                
+                _, _, image = plot_grid(scan_X,scan_Y,arr,ax=ax,)
+                images.append(image)
+                
+                add_colorbar(
+                    fig,image,ax=ax,
+                    shrink=0.5,pad=0.0,fraction=0.10,aspect=30)
+                ax.xaxis.set_label_position('top')
+                ax.set_xlabel(label, fontsize=7)
+            
+            axs[1].set_yticks([])
+            axs[2].set_yticks([])
+        else:
+            for arr, image in zip(data, images):
+                image.set_data(arr)
 
-    _, _, bf_image = plot_grid(
-            scan_X,scan_Y,beamforming_map,
-            ax=axs[1],
-            )
-    add_colorbar(
-        fig,bf_image,label='beamforming map',ax=axs[1],
-        shrink=0.5)
-
-    _, _, output_image = plot_grid(
-            scan_X,scan_Y,deconvoluted_map,
-            ax=axs[2],
-            )
-    add_colorbar(
-        fig,output_image,label='deconvoluted map',ax=axs[2],
-        shrink=0.5)
-
-    fig.savefig(filename,dpi=300)
+        fig.savefig(filename.format(index),dpi=350)
+        index += 1
 
     return fig, axs

@@ -129,16 +129,10 @@ class DeconvNetModule(pl.LightningModule):
     def test_step(self, batch, batch_idx):
         x, y = batch
         y_hat = self.model(x)
-        fig, ax = visualize.plot_test(
-            x,y,y_hat)
-        pass
-
-        # out = self.forward(x)
-        # if isinstance(out, dict):
-        #     out = out['out']
-        # celoss = nn.CrossEntropyLoss()
-        # loss = celoss(out, y)
-        # out_max = torch.argmax(out, dim=1)
-        # acc = accuracy(out, y)[0]
-        # return {'test_loss': loss,
-        #     'test_acc': acc}
+        loss = self.loss(y_hat, y)
+        
+        fig, ax = visualize.plot_evaluation(
+            x,y,y_hat,
+            filename='./figs/test_result_{:06d}')
+            
+        return loss

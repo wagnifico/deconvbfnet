@@ -51,8 +51,8 @@ if __name__ == '__main__':
         database_folder = './database/'
     
     
-    set_seed(1)
     if deterministic:
+        set_seed(1)
         print('Setting determinisitc flags')
         torch.set_deterministic(True)
         torch.backends.cudnn.benchmark = False
@@ -69,6 +69,8 @@ if __name__ == '__main__':
     train_dataset = dataset.DeconvNetDataset(filename)
     filename = f'{database_folder:}/validation.npy'
     valid_dataset = dataset.DeconvNetDataset(filename)
+    filename = f'{database_folder:}/testing.npy'
+    testing_dataset = dataset.DeconvNetDataset(filename)
     
 
     loader_dict = dict(
@@ -79,6 +81,9 @@ if __name__ == '__main__':
         train_dataset,**loader_dict, shuffle=True)
     valid_loader = torch.utils.data.DataLoader(
         valid_dataset,**loader_dict)
+    test_loader = torch.utils.data.DataLoader(
+        testing_dataset,**loader_dict)
+    
     
     model = network.sampleConv2D()
 
@@ -94,13 +99,13 @@ if __name__ == '__main__':
     
     checkpoint_callback = ModelCheckpoint(
         dirpath=f'{result_folder}',
-        filename='test-{epoch:02d}-{val_loss:.2f}',
+        filename='test-{epoch:04d}-{val_loss:.2f}',
         # save_best_only=True,
-        # save_top_k=0,
+        # save_top_k=-1,
         verbose=True,
         monitor='val_loss',
         mode='min',
-        period=10,
+        period=2,
         save_last=True,
     )
     
@@ -111,7 +116,7 @@ if __name__ == '__main__':
         gpus=gpus,
         progress_bar_refresh_rate=0,
         logger=None,
-        deterministic=deterministic
+        deterministic=deterministic,
         )
     
     module = network.DeconvNetModule(model)
@@ -121,18 +126,11 @@ if __name__ == '__main__':
         val_dataloaders=valid_loader,
         )
     
-    # visually evaluating the model for a sample case
-    for sample_index in [10,20,30,40,50,100]:
-        test_maps = train_dataset[sample_index]
-        filename = f'{figs_folder:}/results_{sample_index:02d}.png'       
-        beamforming_map, source_map = test_maps
-        with torch.no_grad():
-            deconvoluted_map = model(beamforming_map.unsqueeze(0))
-
-        visualize.plot_evaluation(
-            beamforming_map,source_map,deconvoluted_map,filename)
-
-    # trainer.test()
+    # testing the model
+    trainer.test(
+        ckpt_path=checkpoint_callback.best_model_path,
+        test_dataloaders=test_loader,
+        verbose=False)
     
     print("#"*72)
 

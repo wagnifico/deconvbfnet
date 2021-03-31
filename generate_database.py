@@ -134,8 +134,6 @@ if __name__ == '__main__':
     
     
     frequency = args.frequency # frequency of source, Hz
-    # for now, using the same source and beamforming frequency
-    source_frequency = frequency
     bf_frequency = frequency
     number_workers = args.workers
     number_cases = args.n
@@ -174,7 +172,7 @@ if __name__ == '__main__':
         n=scan_grid_n,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
     
     method = beamlib.imaging.ConventionalBF(
-        array=array,grid=grid,frequency=2000)
+        array=array,grid=grid,frequency=frequency)
     
     
     print('Generating synthetic microphone signals...\n')
@@ -184,6 +182,8 @@ if __name__ == '__main__':
     
     # signal generator instance with a source on the center, to be 
     # update later
+    # for now, using the same source and beamforming frequency
+    # source_frequency = frequency
     # signal_generator = beamlib.signal.TonalMonopole(
     #     array=array,sources=[[0,0,0]],
     #     frequencies=source_frequency,c0=343,amplitudes=1.0,

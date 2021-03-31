@@ -14,8 +14,8 @@ Arguments:
     -datafolder: destination folder, default is current working directory 
                  subfolder `database` (created if not present)
     -filename: file name
-    -frequency: signal frequency in Hertz, default is 2000 Hz
-    -grid: side discretization of square scanning grid, default is 20
+    -frequency: beamforming frequency in Hertz, default is 2000 Hz
+    -grid: side discretization of square scanning grid, default is 21
 
 Exemple:
     

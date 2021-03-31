@@ -65,12 +65,14 @@ if __name__ == '__main__':
 
     max_epochs = args.epochs
 
-    filename = f'{database_folder:}/training.npy'
-    train_dataset = dataset.DeconvNetDataset(filename)
-    filename = f'{database_folder:}/validation.npy'
-    valid_dataset = dataset.DeconvNetDataset(filename)
-    filename = f'{database_folder:}/testing.npy'
-    testing_dataset = dataset.DeconvNetDataset(filename)
+    train_dataset = dataset.DeconvNetDataset(
+        f'{database_folder:}/training.npy')
+    valid_dataset = dataset.DeconvNetDataset(
+        f'{database_folder:}/validation.npy')
+    testing_dataset = dataset.DeconvNetDataset(
+        f'{database_folder:}/testing.npy')
+    benchmarks_dataset = dataset.DeconvNetDataset(
+        f'{database_folder:}/benchmarks.npy')
     
 
     loader_dict = dict(
@@ -83,6 +85,8 @@ if __name__ == '__main__':
         valid_dataset,**loader_dict)
     test_loader = torch.utils.data.DataLoader(
         testing_dataset,**loader_dict)
+    benchmarks_loader = torch.utils.data.DataLoader(
+        benchmarks_dataset,**loader_dict)
     
     
     model = network.sampleConv2D()
@@ -130,7 +134,7 @@ if __name__ == '__main__':
     # testing the model
     trainer.test(
         ckpt_path=checkpoint_callback.best_model_path,
-        test_dataloaders=test_loader,
+        test_dataloaders=benchmarks_loader,#test_loader,
         verbose=False)
     print('Done')
 

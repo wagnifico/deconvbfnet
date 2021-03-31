@@ -152,6 +152,10 @@ def plot_evaluation(x,y,y_hat,filename):
             
             axs[1].set_yticks([])
             axs[2].set_yticks([])
+
+            # force colorbar limits of deconvoluted map - in order to
+            # make a direct comparison with the source map
+            images[2].set_clim([0,1])
         else:
             for arr, image in zip(data, images):
                 image.set_data(arr)

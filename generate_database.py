@@ -95,9 +95,10 @@ def calc(n_cases,number_sources,frequency,grid,signal_generator):
         source_map = source_map.reshape(scan_grid_shape)
 
         # coherent sources
-        signal_generator.update(sources_pos,frequencies=2000)
+        # signal_generator.update(sources_pos,frequencies=2000)
+        signal_generator.update(sources_pos)
         # calculate cross-spectral matrix (CSM)
-        signal_generator.calc_CSM()
+        signal_generator.calc_CSM(frequency=frequency,nfft=1024)
         
         # performing the beamforming calculation
         beam_map = method.solve(signal_generator.CSM)
@@ -183,9 +184,13 @@ if __name__ == '__main__':
     
     # signal generator instance with a source on the center, to be 
     # update later
-    signal_generator = beamlib.signal.TonalMonopole(
-        array=array,sources=[0,0,0],
-        frequencies=source_frequency,c0=343,amplitudes=1.0,
+    # signal_generator = beamlib.signal.TonalMonopole(
+    #     array=array,sources=[[0,0,0]],
+    #     frequencies=source_frequency,c0=343,amplitudes=1.0,
+    #     )
+    signal_generator = beamlib.signal.UncoherentMonopole(
+        array=array,sources=[[0,0,0]],
+        c0=343,amplitudes=1.0,
         )
     
     # calculating the database in parallel

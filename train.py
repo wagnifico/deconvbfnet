@@ -105,7 +105,7 @@ if __name__ == '__main__':
         verbose=True,
         monitor='val_loss',
         mode='min',
-        period=2,
+        period=max_epochs//10,
         save_last=True,
     )
     
@@ -126,11 +126,13 @@ if __name__ == '__main__':
         val_dataloaders=valid_loader,
         )
     
+    print('Testing...\n')
     # testing the model
     trainer.test(
         ckpt_path=checkpoint_callback.best_model_path,
         test_dataloaders=test_loader,
         verbose=False)
-    
-    print("#"*72)
+    print('Done')
+
+    print('#'*72)
 

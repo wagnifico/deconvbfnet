@@ -122,7 +122,7 @@ if __name__ == '__main__':
     parser.add_argument('-datafolder',default=None,type=str)
     parser.add_argument('-filename',default=None,type=str)
     parser.add_argument('-frequency',default=2000)
-    parser.add_argument('-grid',default=20,type=int)
+    parser.add_argument('-grid',default=21,type=int)
     
     args = parser.parse_args()
     

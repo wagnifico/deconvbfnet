@@ -102,10 +102,15 @@ class DeconvNetModule(pl.LightningModule):
         self.loss = torch.nn.MSELoss(reduction='sum')
     
     def configure_optimizers(self):
-        optimizer = torch.optim.Adam(self.parameters(), lr=1e-4)
+        optimizer = torch.optim.Adam(
+            self.parameters(),
+            lr=1e-3,
+            weight_decay=0)
         scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            optimizer, mode='min', factor=0.1, patience=10, threshold=0.0001,
-            threshold_mode='rel', cooldown=0, min_lr=0, eps=1e-08,
+            optimizer, mode='min',
+            factor=0.1, patience=10,
+            threshold=0.0001, threshold_mode='rel',
+            cooldown=0, min_lr=0, eps=1e-08,
             verbose=True)
         return dict(
             optimizer=optimizer,scheduler=scheduler,monitor='train_loss')

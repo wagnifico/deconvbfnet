@@ -125,6 +125,7 @@ def plot_evaluation(x,y,y_hat,filename):
     labels = ('source map','beamforming map','deconvoluted map')
     
     index = 0
+    number_cases = x.shape[0]
     # loop for all the cases in batch
     for inp, target, out in zip(x,y,y_hat):
         data = [
@@ -155,6 +156,7 @@ def plot_evaluation(x,y,y_hat,filename):
             for arr, image in zip(data, images):
                 image.set_data(arr)
 
+        if index % 10 == 0: print(f'{index:06d}/{number_cases:06d}')
         fig.savefig(filename.format(index),dpi=350)
         index += 1
 

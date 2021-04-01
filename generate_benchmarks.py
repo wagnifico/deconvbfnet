@@ -14,6 +14,9 @@ Arguments:
     -frequency: beamforming frequency in Hertz, default is 2000 Hz
     -grid: side discretization of square scanning grid, default is 21
 
+
+TODO: merge this with generate_database.py
+
 """
 
 import os
@@ -86,7 +89,7 @@ def calc(sources,frequency,grid,signal_generator):
         if index_case % 10 == 0:
             print(f'{worker_number:d} - {index_case:05d}/{n_cases:05d}')
         
-        cases.append((beam_map, source_map))
+        cases.append((beam_map, source_map, signal_generator.CSM))
     
     return cases
 
@@ -213,15 +216,24 @@ if __name__ == '__main__':
     index_case = 0
     data = np.zeros(
         (number_cases,2,scan_grid_n,scan_grid_n),dtype=np.float64)
+    CSMs = np.zeros(
+        (number_cases,array.number_microphones,array.number_microphones),
+        dtype=np.complex128,
+        )
     for result in results:
         for (beam_map, source_map) in result:
             data[index_case,0,:,:] = beam_map
             data[index_case,1,:,:] = source_map
+            CSMs[index_case,:,:] = CSM
             
             index_case += 1
-    
-    filename = f'{data_folder:}/{filename}.npy'
-    print(f'\nSaving file\n {filename}')
-    np.save(filename,data)
+        
+    path = f'{data_folder:}/{filename}.npy'
+    print(f'\nSaving file\n {path}')
+    np.save(path,data)
+
+    path = f'{data_folder:}/{filename}_CSM.npy'
+    print(f'\nSaving file\n {path}')
+    np.save(path,CSM)
     
     print('\ndone\n')

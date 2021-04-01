@@ -3,7 +3,8 @@
 """
 
 Generating a database with source map with the sources amplitudes
-and classical beamforming mapping
+and classical beamforming mapping. It also exports the CSM arrays in order
+to allow a compatison with other beamforming/deconvolution methods.
 
 Arguments:
 
@@ -74,11 +75,10 @@ def calc(n_cases,number_sources,frequency,grid,signal_generator):
     number_scan_points = grid.N
     scan_grid_shape = [int(np.sqrt(number_scan_points))]*2
     
-    
     worker_number = \
         int(multiprocessing.current_process().name.split('-')[-1])
-    cases = []
     
+    cases = []
     for index_case in range(n_cases):
         # number of sources following an uniform distribution
         n_sources =  np.random.randint(
@@ -107,7 +107,7 @@ def calc(n_cases,number_sources,frequency,grid,signal_generator):
         if index_case % 10 == 0:
             print(f'{worker_number:d} - {index_case:05d}/{n_cases:05d}')
         
-        cases.append((beam_map, source_map))
+        cases.append((beam_map, source_map, signal_generator.CSM))
     
     return cases
 
@@ -208,16 +208,27 @@ if __name__ == '__main__':
     # concatenating input (beamformed map) and output (source map)
     index_case = 0
     data = np.zeros(
-        (number_cases,2,scan_grid_n,scan_grid_n),dtype=np.float64)
+        (number_cases,2,scan_grid_n,scan_grid_n),
+        dtype=np.float64,
+        )
+    CSMs = np.zeros(
+        (number_cases,array.number_microphones,array.number_microphones),
+        dtype=np.complex128,
+        )
     for result in results:
-        for (beam_map, source_map) in result:
+        for beam_map, source_map, CSM in result:
             data[index_case,0,:,:] = beam_map
             data[index_case,1,:,:] = source_map
-            
+            CSMs[index_case,:,:] = CSM
+
             index_case += 1
     
-    filename = f'{data_folder:}/{filename}.npy'
-    print(f'\nSaving file\n {filename}')
-    np.save(filename,data)
+    path = f'{data_folder:}/{filename}.npy'
+    print(f'\nSaving file\n {path}')
+    np.save(path,data)
+
+    path = f'{data_folder:}/{filename}_CSM.npy'
+    print(f'\nSaving file\n {path}')
+    np.save(path,CSM)
     
     print('\ndone\n')

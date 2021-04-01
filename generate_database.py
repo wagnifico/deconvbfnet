@@ -229,6 +229,6 @@ if __name__ == '__main__':
 
     path = f'{data_folder:}/{filename}_CSM.npy'
     print(f'\nSaving file\n {path}')
-    np.save(path,CSM)
+    np.save(path,CSMs)
     
     print('\ndone\n')

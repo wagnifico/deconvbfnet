@@ -221,7 +221,7 @@ if __name__ == '__main__':
         dtype=np.complex128,
         )
     for result in results:
-        for (beam_map, source_map) in result:
+        for beam_map, source_map, CSM in result:
             data[index_case,0,:,:] = beam_map
             data[index_case,1,:,:] = source_map
             CSMs[index_case,:,:] = CSM
@@ -234,6 +234,6 @@ if __name__ == '__main__':
 
     path = f'{data_folder:}/{filename}_CSM.npy'
     print(f'\nSaving file\n {path}')
-    np.save(path,CSM)
+    np.save(path,CSMs)
     
     print('\ndone\n')

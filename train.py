@@ -12,6 +12,8 @@ Wagner
 import os
 import random
 import argparse
+import yaml
+import shutil
 
 import numpy as np
 import torch
@@ -33,11 +35,14 @@ def set_seed(seed):
     
 if __name__ == '__main__':
 
+    library_folder = os.path.dirname(os.path.realpath(__file__))
+
     # doing calculation in GPU if available
     gpus = 0
     if torch.cuda.is_available(): gpus += 1
 
     parser = argparse.ArgumentParser()
+    parser.add_argument('-parameters',default=None)
     parser.add_argument('-deterministic',action='store_true')
     parser.add_argument('-experiment',default=None)
     parser.add_argument('-experiment_folder',default=None)
@@ -56,6 +61,19 @@ if __name__ == '__main__':
     experiment_folder = args.experiment_folder
     if experiment_folder is None:
         experiment_folder = os.getcwd() + '/' + experiment
+
+    # by default, consider the sample parameters file
+    parameters_file = args.parameters
+    if parameters_file is None:
+        parameters_file = library_folder + '/parameters.yaml'
+        # copy file to experiment folder
+        shutil.copy(
+            parameters_file,
+            experiment_folder + '/parameters.yaml'
+            )
+
+    with open(parameters_file) as file:
+        parameters = yaml.load(file, Loader=yaml.FullLoader)
 
     database_folder = args.database_folder
     if database_folder is None:
@@ -90,8 +108,7 @@ if __name__ == '__main__':
     valid_loader = torch.utils.data.DataLoader(
         valid_dataset,**loader_dict)
 
-    
-    net = network.sampleConv2D()
+    net = network.sampleConv2D(**parameters)
     # displaying architecture on terminal
     net.summary()
 

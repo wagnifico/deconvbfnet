@@ -11,6 +11,7 @@ Wagner
 
 import os
 import argparse
+import yaml
 
 import numpy as np
 import torch
@@ -107,16 +108,25 @@ if __name__ == '__main__':
     if torch.cuda.is_available(): gpus += 1
 
     parser = argparse.ArgumentParser()
+    parser.add_argument('-parameters',default=None)
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
 
     args = parser.parse_args()
+
     # by default, consider the experiment folder as the directory where
     # the script was called
     experiment_folder = args.experiment_folder
     if experiment_folder is None:
         experiment_folder = os.getcwd()
-        
+    
+    # by default, consider the parameters file in experiments folder
+    parameters_file = args.parameters
+    if parameters_file is None:
+        parameters_file = experiment_folder + '/parameters.yaml'
+    with open(parameters_file) as file:
+        parameters = yaml.load(file, Loader=yaml.FullLoader)
+
     figs_folder = f'{experiment_folder}/figs/'
     results_folder = f'{experiment_folder}/results/'
     ckpts_folder = f'{experiment_folder}/ckpts/'
@@ -124,7 +134,7 @@ if __name__ == '__main__':
     database_folder = args.database_folder
     if database_folder is None: database_folder = './database/'
 
-    net = network.sampleConv2D()
+    net = network.sampleConv2D(**parameters)
     # displaying architecture on terminal
     net.summary()
     model = network.DeconvNetModule.load_from_checkpoint(

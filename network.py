@@ -24,43 +24,77 @@ import visualize
 
 
 class sampleConv2D(nn.Module):
+    """ Network architecture
+
+    Modulable, base on arguments given at start. 
+    Consider `n_blocks` as the number of convolutional blocks
+
+    ARGUMENTS
+    ----------
+
+        channels: list with `n_blocks - 1` items indicating the number of
+            output channels for each convolution block. Ouput of the last
+            block is not given since it must always be one.
+
+        selected_paddings: list with `n_blocks - 1` items indicating the
+            padding of each convolution block. Options are:
+
+                0: replication padding
+                1: reflection padding
+                2: zero padding
+                
+            Optional, default is all 0 (replication padding). There is
+            no padding for the final block.
+
+        activated: list with `n_blocks` items indicating if the activation
+            function (ReLU) is added after that given block of channels.
+
+    """
     
-    def __init__(self):
+    def __init__(self,
+        channels=[16,32,64,32,16,8],
+        selected_paddings=[0,0,0,0,0,0],
+        activated=[True,True,True,True,True,True,False]
+    ):
         super().__init__()
         
-        selected_pad = nn.ZeroPad2d(1)
-        # selected_pad = nn.ReplicationPad2d(1)
-        # selected_pad = nn.ReflectionPad2d(1)
+        n_blocks = len(channels) + 1
+        kernel_size = 3
+        # accounting for the first and last channels (always one)
+        channels = [1,*channels,1]
 
-        layers = [
-
-            nn.Conv2d(1, 16, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
-            selected_pad,
-
-            nn.Conv2d(16, 32, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
-            selected_pad,
-
-            nn.Conv2d(32, 64, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
-            selected_pad,
-
-            nn.Conv2d(64, 32, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
-            selected_pad,
-
-            nn.Conv2d(32, 16, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
-            selected_pad,
-
-            nn.Conv2d(16, 8, kernel_size=3, padding=0),
-            nn.ReLU(inplace=True),
-            selected_pad,
-
-            nn.Conv2d(8, 1, kernel_size=1, padding=0),
+        list_paddings = [
+            nn.ReplicationPad2d(1),
+            nn.ReflectionPad2d(1),
+            nn.ZeroPad2d(1),
         ]
-        
+
+        layers = []
+        for i in range(n_blocks-1):
+            block = [
+                nn.Conv2d(
+                    channels[i], channels[i+1],
+                    kernel_size=kernel_size, padding=0,
+                    )
+                ]
+            
+            if activated[i]:
+                block.append(nn.ReLU(inplace=True))
+            
+            block.append(list_paddings[selected_paddings[i]])
+
+            [layers.append(operation) for operation in block]
+
+        # adding final block
+        layers.append(
+            nn.Conv2d(
+                channels[-2], channels[-1],
+                kernel_size=1, padding=0,
+            )
+        )
+        if activated[-1]:
+            layers.append(nn.ReLU(inplace=True))
+
         self.encode = nn.Sequential(*layers)
 
     def forward(self, x):
@@ -143,9 +177,30 @@ class DeconvNetModule(pl.LightningModule):
         x, y = batch
         y_hat = self.model(x)
         loss = self.loss(y_hat, y)
-        
-        fig, ax = visualize.plot_evaluation(
-            x,y,y_hat,
-            filename=self.hparams["results_folder"]+'/test_result_{:06d}')
+
+        # calculating the loss for every individual case
+        losses = torch.zeros(x.shape[0])
+        ratios = losses.clone()
+        epsilon = 1e-2 # criteria to define a source
+
+        for i, (target, estimation) in enumerate(zip(y,y_hat)):
             
+            losses[i] = self.loss(
+                estimation.unsqueeze(0), target.unsqueeze(0)
+            )
+            # ratio between the number of estimated sources and the number
+            # of effective number of sources in the target map
+            n_sources_target = torch.sum(target > epsilon)
+            n_sources_estimation = torch.sum(estimation > epsilon)
+            ratios[i] = n_sources_estimation/n_sources_target
+        
+        # generating a figure with the source map (target), beamforming map
+        # (input) and deconvoluted map (output)
+        fig, ax = visualize.plot_evaluation(
+            x, y, y_hat,
+            filename=self.hparams["results_folder"]+'/test_result_{:06d}')
+        
+        self.log('test_loss', [losses])
+        self.log('test_count', [ratios])
+
         return loss

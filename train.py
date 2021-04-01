@@ -33,6 +33,10 @@ def set_seed(seed):
     
 if __name__ == '__main__':
 
+    # doing calculation in GPU if available
+    gpus = 0
+    if torch.cuda.is_available(): gpus += 1
+
     parser = argparse.ArgumentParser()
     parser.add_argument('-deterministic',action='store_true')
     parser.add_argument('-experiment_folder',default=None)
@@ -64,43 +68,32 @@ if __name__ == '__main__':
         os.makedirs(folder, exist_ok=True)
 
 
-    hparams = dict(
-        experiment_folder=experiment_folder,
-        results_folder=results_folder
-    )
 
 
     max_epochs = args.epochs
+
+    loader_dict = dict(
+        num_workers=4, batch_size=500,
+        )
 
     train_dataset = dataset.DeconvNetDataset(
         f'{database_folder:}/training.npy')
     valid_dataset = dataset.DeconvNetDataset(
         f'{database_folder:}/validation.npy')
-    testing_dataset = dataset.DeconvNetDataset(
-        f'{database_folder:}/testing.npy')
-    benchmarks_dataset = dataset.DeconvNetDataset(
-        f'{database_folder:}/benchmarks.npy')
-    
-
-    loader_dict = dict(
-        num_workers=4, batch_size=500,
-        )
     
     train_loader = torch.utils.data.DataLoader(
-        train_dataset,**loader_dict, shuffle=True)
+        train_dataset,**loader_dict,shuffle=True)
     valid_loader = torch.utils.data.DataLoader(
         valid_dataset,**loader_dict)
-    test_loader = torch.utils.data.DataLoader(
-        testing_dataset,**loader_dict)
-    benchmarks_loader = torch.utils.data.DataLoader(
-        benchmarks_dataset,**loader_dict)
+
+    
+    
     
     
     model = network.sampleConv2D()
+    # displaying architecture on terminal
+    print(f'\nNeural network architecture:\n\n{str(model)}\n\n')
 
-    gpus = 0
-    if torch.cuda.is_available(): gpus += 1
-    
     # explicitly initiating the weights
     for layer in model.children():
         try:
@@ -130,6 +123,11 @@ if __name__ == '__main__':
         deterministic=deterministic,
         )
     
+
+    hparams = dict(
+        experiment_folder=experiment_folder,
+        results_folder=results_folder
+    )
     module = network.DeconvNetModule(model,hparams)
     trainer.fit(
         module,
@@ -137,13 +135,26 @@ if __name__ == '__main__':
         val_dataloaders=valid_loader,
         )
     
+
+
+    testing_dataset = dataset.DeconvNetDataset(
+        f'{database_folder:}/testing.npy')
+    benchmarks_dataset = dataset.DeconvNetDataset(
+        f'{database_folder:}/benchmarks.npy')
+    
+    test_loader = torch.utils.data.DataLoader(
+        testing_dataset,**loader_dict)
+    benchmarks_loader = torch.utils.data.DataLoader(
+        benchmarks_dataset,**loader_dict)
+
     print('Testing...\n')
     # testing the model
-    trainer.test(
+    results = trainer.test(
         ckpt_path=checkpoint_callback.best_model_path,
         test_dataloaders=benchmarks_loader,#test_loader,
         verbose=False)
-    print('Done')
+    print(results)
+    print('\nDone\n')
 
     print('#'*72)
 

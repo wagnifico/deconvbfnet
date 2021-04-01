@@ -100,6 +100,10 @@ class sampleConv2D(nn.Module):
     def forward(self, x):
         return self.encode(x)
 
+    def summary(self):
+        info = str(self)
+        print(f'\nNeural network architecture:\n\n{info}\n\n')
+
 
 class PrintCallback(Callback):
     
@@ -141,7 +145,7 @@ class DeconvNetModule(pl.LightningModule):
         hparams: paramereters
 
     """
-    
+
     def __init__(self,net,hparams):
         super().__init__()
         self.hparams = hparams

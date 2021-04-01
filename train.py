@@ -39,17 +39,24 @@ if __name__ == '__main__':
 
     parser = argparse.ArgumentParser()
     parser.add_argument('-deterministic',action='store_true')
+    parser.add_argument('-experiment',default=None)
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
     parser.add_argument('-epochs',default=100,type=int)
 
     args = parser.parse_args()
     deterministic = args.deterministic
-    # by default, consider the experiment folder as the directory where
-    # the script was called
+    
+    experiment = args.experiment
+    if experiment is None:
+        experiment = 'test'
+
+    # by default, consider the experiment folder as the directory
+    # where the script was called
     experiment_folder = args.experiment_folder
     if experiment_folder is None:
-        experiment_folder = os.getcwd()
+        experiment_folder = os.getcwd() + '/' + experiment
+
     database_folder = args.database_folder
     if database_folder is None:
         database_folder = './database/'
@@ -64,7 +71,7 @@ if __name__ == '__main__':
     figs_folder = f'{experiment_folder}/figs/'
     results_folder = f'{experiment_folder}/results/'
     ckpts_folder = f'{experiment_folder}/ckpts/'
-    for folder in [experiment_folder,figs_folder, results_folder, ckpts_folder]:
+    for folder in [experiment_folder,figs_folder,results_folder,ckpts_folder]:
         os.makedirs(folder, exist_ok=True)
 
     max_epochs = args.epochs
@@ -86,7 +93,7 @@ if __name__ == '__main__':
     
     net = network.sampleConv2D()
     # displaying architecture on terminal
-    print(f'\nNeural network architecture:\n\n{str(net)}\n\n')
+    net.summary()
 
     # explicitly initiating the weights
     for layer in net.children():
@@ -97,7 +104,7 @@ if __name__ == '__main__':
     
     checkpoint_callback = ModelCheckpoint(
         dirpath=ckpts_folder,
-        filename='test-{epoch:04d}-{val_loss:.2f}',
+        filename=experiment + '_{epoch:06d}_{val_loss:6.2e}',
         # save_best_only=True,
         # save_top_k=-1,
         verbose=True,
@@ -117,10 +124,9 @@ if __name__ == '__main__':
         deterministic=deterministic,
         )
     
-
     hparams = dict(
         experiment_folder=experiment_folder,
-        results_folder=results_folder
+        results_folder=results_folder,
     )
     model = network.DeconvNetModule(net,hparams)
     trainer.fit(
@@ -129,24 +135,5 @@ if __name__ == '__main__':
         val_dataloaders=valid_loader,
         )
     
-
-    testing_dataset = dataset.DeconvNetDataset(
-        f'{database_folder:}/testing.npy')
-    benchmarks_dataset = dataset.DeconvNetDataset(
-        f'{database_folder:}/benchmarks.npy')
-    
-    test_loader = torch.utils.data.DataLoader(
-        testing_dataset,**loader_dict)
-    benchmarks_loader = torch.utils.data.DataLoader(
-        benchmarks_dataset,**loader_dict)
-
-    print('Testing...\n')
-    # testing the model
-    results = trainer.test(
-        ckpt_path=checkpoint_callback.best_model_path,
-        test_dataloaders=benchmarks_loader,#test_loader,
-        verbose=False)
-    print('\nDone\n')
-
     print('#'*72)
 

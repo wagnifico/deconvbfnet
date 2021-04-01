@@ -131,7 +131,7 @@ if __name__ == '__main__':
         ckpts_folder+'last.ckpt',net=net)
     model.eval()
 
-    for case_name in [('benchmarks','random'):
+    for case_name in ('benchmarks','random'):
         filename  = f'{database_folder:}/{case_name:}.npy'
         losses, count_target, count_estimation, ratios = evaluate_model(
             model,filename,plot=True)

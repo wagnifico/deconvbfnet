@@ -67,9 +67,6 @@ if __name__ == '__main__':
     for folder in [experiment_folder,figs_folder, results_folder, ckpts_folder]:
         os.makedirs(folder, exist_ok=True)
 
-
-
-
     max_epochs = args.epochs
 
     loader_dict = dict(
@@ -87,15 +84,12 @@ if __name__ == '__main__':
         valid_dataset,**loader_dict)
 
     
-    
-    
-    
-    model = network.sampleConv2D()
+    net = network.sampleConv2D()
     # displaying architecture on terminal
-    print(f'\nNeural network architecture:\n\n{str(model)}\n\n')
+    print(f'\nNeural network architecture:\n\n{str(net)}\n\n')
 
     # explicitly initiating the weights
-    for layer in model.children():
+    for layer in net.children():
         try:
             torch.nn.init.kaiming_uniform_(layer.weight)
         except(AttributeError):
@@ -128,14 +122,13 @@ if __name__ == '__main__':
         experiment_folder=experiment_folder,
         results_folder=results_folder
     )
-    module = network.DeconvNetModule(model,hparams)
+    model = network.DeconvNetModule(net,hparams)
     trainer.fit(
-        module,
+        model,
         train_dataloader=train_loader,
         val_dataloaders=valid_loader,
         )
     
-
 
     testing_dataset = dataset.DeconvNetDataset(
         f'{database_folder:}/testing.npy')
@@ -153,7 +146,6 @@ if __name__ == '__main__':
         ckpt_path=checkpoint_callback.best_model_path,
         test_dataloaders=benchmarks_loader,#test_loader,
         verbose=False)
-    print(results)
     print('\nDone\n')
 
     print('#'*72)

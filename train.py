@@ -50,18 +50,25 @@ if __name__ == '__main__':
     if database_folder is None:
         database_folder = './database/'
     
-    
     if deterministic:
         set_seed(1)
         print('Setting determinisitc flags')
-        torch.set_deterministic(True)
+        torch.use_deterministic_algorithms(True)
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
     
     figs_folder = f'{experiment_folder}/figs/'
-    result_folder = f'{experiment_folder}/result/'
-    for folder in [figs_folder, result_folder]:
+    results_folder = f'{experiment_folder}/results/'
+    ckpts_folder = f'{experiment_folder}/ckpts/'
+    for folder in [experiment_folder,figs_folder, results_folder, ckpts_folder]:
         os.makedirs(folder, exist_ok=True)
+
+
+    hparams = dict(
+        experiment_folder=experiment_folder,
+        results_folder=results_folder
+    )
+
 
     max_epochs = args.epochs
 
@@ -102,7 +109,7 @@ if __name__ == '__main__':
             pass # padding has no initialization
     
     checkpoint_callback = ModelCheckpoint(
-        dirpath=f'{result_folder}',
+        dirpath=ckpts_folder,
         filename='test-{epoch:04d}-{val_loss:.2f}',
         # save_best_only=True,
         # save_top_k=-1,
@@ -123,7 +130,7 @@ if __name__ == '__main__':
         deterministic=deterministic,
         )
     
-    module = network.DeconvNetModule(model)
+    module = network.DeconvNetModule(model,hparams)
     trainer.fit(
         module,
         train_dataloader=train_loader,

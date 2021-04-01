@@ -28,32 +28,35 @@ class sampleConv2D(nn.Module):
     def __init__(self):
         super().__init__()
         
-        layers = [
+        selected_pad = nn.ZeroPad2d(1)
+        # selected_pad = nn.ReplicationPad2d(1)
+        # selected_pad = nn.ReflectionPad2d(1)
 
-            nn.ReflectionPad2d(1),
+        layers = [
 
             nn.Conv2d(1, 16, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
+            selected_pad,
 
             nn.Conv2d(16, 32, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReflectionPad2d(1),
+            selected_pad,
 
             nn.Conv2d(32, 64, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReplicationPad2d(1),
+            selected_pad,
 
             nn.Conv2d(64, 32, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReplicationPad2d(1),
+            selected_pad,
 
             nn.Conv2d(32, 16, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReplicationPad2d(1),
+            selected_pad,
 
             nn.Conv2d(16, 8, kernel_size=3, padding=0),
             nn.ReLU(inplace=True),
-            nn.ReplicationPad2d(1),
+            selected_pad,
 
             nn.Conv2d(8, 1, kernel_size=1, padding=0),
         ]
@@ -95,11 +98,16 @@ class PrintCallback(Callback):
 
 
 class DeconvNetModule(pl.LightningModule):
-    
-    def __init__(self, model):
+    """
+
+    hparams: paramereters
+
+    """
+    def __init__(self, model,hparams):
         super().__init__()
+        self.hparams = hparams
         self.model = model
-        self.loss = torch.nn.MSELoss(reduction='sum')
+        self.loss = torch.nn.MSELoss(reduction='mean')
     
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(
@@ -138,6 +146,6 @@ class DeconvNetModule(pl.LightningModule):
         
         fig, ax = visualize.plot_evaluation(
             x,y,y_hat,
-            filename='./figs/test_result_{:06d}')
+            filename=self.hparams["results_folder"]+'/test_result_{:06d}')
             
         return loss

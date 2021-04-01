@@ -4,9 +4,6 @@
 
 Dataset definition
 
-Wagner
-2021-03-09
-
 """
 
 import numpy as np
@@ -15,10 +12,33 @@ import torch
 from torch.utils.data import Dataset
 
 class DeconvNetDataset(Dataset):
-    
-    def __init__(self, filename):
-        data_np = np.load(filename)
-        
+    """ Dataset class for the beamforming cases.
+
+    At instancing, data is loaded, converted to torch tensors and
+    normalized.
+
+    ARGUMENTS
+    ----------
+
+        data: numpy array in format [N,2,n,n], where `N` the is
+            number of cases (pairs) and `n` is the number of points for the 
+            scan discretization. First dimension of second axis is for the
+            input (beamforming map) and second for the target (source 
+            amplitudes map)
+            
+            OR
+            
+            a path for a *.npy file containing the data
+
+    """
+
+    def __init__(self,data):
+
+        if type(data) is str:
+            data_np = np.load(data)
+        else:
+            data_np = data
+
         n_cases, _, grid_nx, grid_y = data_np.shape
         
         # splitting the different cases

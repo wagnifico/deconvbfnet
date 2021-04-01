@@ -132,15 +132,20 @@ class PrintCallback(Callback):
 
 
 class DeconvNetModule(pl.LightningModule):
-    """
+    """ 
 
-    hparams: paramereters
+    ARGUMENTS
+    ----------
+
+        net: neural network (torch's nn.Module class instance)
+        hparams: paramereters
 
     """
-    def __init__(self, model,hparams):
+    
+    def __init__(self,net,hparams):
         super().__init__()
         self.hparams = hparams
-        self.model = model
+        self.net = net
         self.loss = torch.nn.MSELoss(reduction='mean')
     
     def configure_optimizers(self):
@@ -159,7 +164,7 @@ class DeconvNetModule(pl.LightningModule):
     
     def _eval(self, batch, batch_idx):
         x, y = batch
-        y_hat = self.model(x)
+        y_hat = self.net(x)
         loss = self.loss(y_hat, y)
         return loss
     
@@ -175,7 +180,7 @@ class DeconvNetModule(pl.LightningModule):
 
     def test_step(self, batch, batch_idx):
         x, y = batch
-        y_hat = self.model(x)
+        y_hat = self.net(x)
         loss = self.loss(y_hat, y)
 
         # calculating the loss for every individual case

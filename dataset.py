@@ -29,10 +29,13 @@ class DeconvNetDataset(Dataset):
             OR
             
             a path for a *.npy file containing the data
+        
+        normalize: boolean indicating if input data (beamforming maps)
+            should be normalized. Optional, default is `False`
 
     """
 
-    def __init__(self,data):
+    def __init__(self,data,normalize=False):
 
         if type(data) is str:
             data_np = np.load(data)
@@ -48,10 +51,11 @@ class DeconvNetDataset(Dataset):
         data_pt = data_pt.unsqueeze(2)
         
         # normalizing the beamforming map
-        norm = lambda X: (X - torch.mean(X))/torch.max(torch.abs(X))        
-        # doing in a loop so I'm sure it works, later do it smarter
-        for n in range(n_cases):
-            data_pt[n,0,0,:,:] = norm(data_pt[n,0,0,:,:])
+        if normalize:
+            norm = lambda X: (X - torch.mean(X))/torch.max(torch.abs(X))        
+            # doing in a loop so I'm sure it works, later do it smarter
+            for n in range(n_cases):
+                data_pt[n,0,0,:,:] = norm(data_pt[n,0,0,:,:])
             
         self.data = data_pt
     

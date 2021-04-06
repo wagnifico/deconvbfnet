@@ -54,7 +54,7 @@ if __name__ == '__main__':
     # displaying architecture on terminal
     # net.summary()
     model = network.DeconvNetModule.load_from_checkpoint(
-        ckpts_folder+'/last.ckpt',net=net)
+        ckpts_folder+'/best.ckpt',net=net)
     model.eval()
 
 

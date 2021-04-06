@@ -152,5 +152,11 @@ if __name__ == '__main__':
         val_dataloaders=valid_loader,
         )
     
+    # copying the best model checkpoint file
+    shutil.copy(
+        checkpoint_callback.best_model_path,
+        ckpts_folder + '/best.ckpt'
+    )
+
     print('#'*72)
 

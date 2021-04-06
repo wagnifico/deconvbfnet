@@ -120,8 +120,7 @@ if __name__ == '__main__':
                 grid.x,grid.y,method.level,ax=ax)
             
             # plotting the array of microphones and the sources positions
-            array.plot(ax=ax)
-            #sound.plot(ax=ax)
+            #array.plot(ax=ax)
             ax.plot(sources[:,0],sources[:,1],'xg')
 
             # defining the colomap/colorbar limits

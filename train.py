@@ -4,9 +4,6 @@
 
 Training script
 
-Wagner
-2021-03-15
-
 """
 
 import os
@@ -26,59 +23,90 @@ import dataset
 
 
 def set_seed(seed):
+    """ Set random number set for multiple environemnts """
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     pl.seed_everything(seed)
-    
-    
-if __name__ == '__main__':
 
+
+def run(
+    parameters=None,
+    experiment='test',experiment_folder=None,
+    database_folder=None,
+    epochs=100,deterministic=False,
+    num_workers=4,batch_size=500,
+    ):
+    """ Set the neural network and perfoms the training
+    
+    ARGUMENTS
+    ----------
+
+        parameters: neural network parameters. It can be either a dictionary
+            with the network parameters or a string with the path to a
+            *.yml file containing the dict. Default value (None) uses the 
+            template file present in the root folder.
+
+        experiment: string with name of the experiment. To be used in name of
+            generated folders and files. Optional, default is `test`.
+            Warning: pre-existing files will be replaced.
+
+        experiment_folder: string with the path where to record the experiment. 
+            Optional, default (None) will consider subfolder `experiment` of
+            current working folder.
+
+        database_folder: string with the path where to read the database. 
+            Optional, default (None) will consider subfolder `database` of
+            current working folder.
+
+        epochs: number of epochs. Optional, default is 100.
+
+        deterministic: boolean to define is run is determinisitic. Beta
+            feature, not available for all functions. Optional, default
+            is False.
+
+        num_workers: number of processes used for database.
+            Optional, default is 4.
+
+        batch_size: batch size (number of processes input-output pairs
+            considered simultaneously). Optional, default is 500.
+        
+    """
+    
     library_folder = os.path.dirname(os.path.realpath(__file__))
 
     # doing calculation in GPU if available
     gpus = 0
     if torch.cuda.is_available(): gpus += 1
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-parameters',default=None)
-    parser.add_argument('-deterministic',action='store_true')
-    parser.add_argument('-experiment',default=None)
-    parser.add_argument('-experiment_folder',default=None)
-    parser.add_argument('-database_folder',default=None)
-    parser.add_argument('-epochs',default=100,type=int)
-
-    args = parser.parse_args()
-    deterministic = args.deterministic
-    
-    experiment = args.experiment
     if experiment is None:
         experiment = 'test'
 
     # by default, consider the experiment folder as the directory
     # where the script was called
-    experiment_folder = args.experiment_folder
     if experiment_folder is None:
         experiment_folder = os.getcwd() + '/' + experiment
 
     # by default, consider the sample parameters file
-    parameters_file = args.parameters
-    if parameters_file is None:
-        parameters_file = library_folder + '/parameters.yaml'
+    if not isinstance(parameters, dict):
+        if parameters is None:
+            parameters_file = library_folder + '/parameters.yaml'
+        else:
+            parameters_file = parameters
+
         # copy file to experiment folder
         shutil.copy(
             parameters_file,
             experiment_folder + '/parameters.yaml'
             )
 
-    with open(parameters_file) as file:
-        parameters = yaml.load(file, Loader=yaml.FullLoader)
+        with open(parameters_file) as file:
+            parameters = yaml.load(file, Loader=yaml.FullLoader)
 
-    database_folder = args.database_folder
     if database_folder is None:
-        database_folder = './database/'
-    
+        database_folder = os.getcwd() + '/database/'
+
     if deterministic:
         set_seed(1)
         print('Setting determinisitc flags')
@@ -92,11 +120,7 @@ if __name__ == '__main__':
     for folder in [experiment_folder,figs_folder,results_folder,ckpts_folder]:
         os.makedirs(folder, exist_ok=True)
 
-    max_epochs = args.epochs
-
-    loader_dict = dict(
-        num_workers=4, batch_size=500,
-        )
+    loader_dict = dict(num_workers=num_workers,batch_size=batch_size)
 
     train_dataset = dataset.DeconvNetDataset(
         f'{database_folder:}/training.npy')
@@ -127,12 +151,12 @@ if __name__ == '__main__':
         verbose=True,
         monitor='val_loss',
         mode='min',
-        period=max_epochs//10,
+        period=epochs//10,
         save_last=True,
     )
     
     trainer = pl.Trainer(
-        max_epochs=max_epochs,
+        max_epochs=epochs,
         callbacks=[network.PrintCallback(figs_folder)],
         checkpoint_callback=checkpoint_callback,
         gpus=gpus,
@@ -160,3 +184,19 @@ if __name__ == '__main__':
 
     print('#'*72)
 
+
+if __name__ == '__main__':
+    # doing a standard run, using arguments as input
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-parameters',default=None)
+    parser.add_argument('-deterministic',action='store_true')
+    parser.add_argument('-experiment',default=None)
+    parser.add_argument('-experiment_folder',default=None)
+    parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-epochs',default=100,type=int)
+    parser.add_argument('-num_workers',default=4,type=int)
+    parser.add_argument('-batch_size',default=500,type=int)
+
+    args = vars(parser.parse_args())
+
+    run(**args)

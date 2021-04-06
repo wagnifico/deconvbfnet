@@ -30,12 +30,15 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
     ----------
 
         data: a numpy array with a set of inputs and outputs, format , or 
-            a path to numpy file (*.npy) with the data
+            a path to numpy file (*.npy) with the data.
+
         name: string with the name to be used when saving the files. Optional,
             default is `None`, considers either the filename if `data` is
-            a path and `test` otherwise. 
+            a path and `test` otherwise.
+
         plot: boolean defining to plot the comparisons. Optional, default
-            is `True`
+            is `True`.
+
         epsilon: threshold for defining a point in a map as a source. Used to
             compare the number of expected and estimated sources. Optional,
             default is 0.01 .
@@ -43,12 +46,15 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
     RETURNS
     ----------
 
-        losses: tensor with the loss for each item of the batch
-        count_target: tensor with the number of sources in the target map
+        losses: tensor with the loss for each item of the batch.
+        
+        count_target: tensor with the number of sources in the target map.
+
         count_estimation: tensor with the number of sources in the
-            deconvoluted map
+            deconvoluted map.
+
         ratios: tensor with ratio between the target and estimated number
-            of sources
+            of sources.
 
     """
 

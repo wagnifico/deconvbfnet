@@ -73,7 +73,7 @@ if __name__ == '__main__':
             sharex=True,sharey=True,
             constrained_layout=True)
 
-        beamforming_map = database[0,1,:,:]
+        beamforming_map = database[0,0,:,:]
         source_map = database[0,1,:,:]
 
         source_map = source_map.reshape((grid_points,1))
@@ -83,8 +83,6 @@ if __name__ == '__main__':
         list_positions = np.expand_dims(list_positions,-1)
 
         sources_index = list_positions[source_map > 0]
-        print(sources_index)
-
         sources = np.array([grid.coordinates[s,:] for s in sources_index])
 
         CSM = CSMs[0,:,:]
@@ -92,7 +90,6 @@ if __name__ == '__main__':
         # normalizing the input, as done on preprocessing
         nn_input = torch.tensor(
             beamforming_map,dtype=torch.float32).unsqueeze(0).unsqueeze(0)
-        nn_input = (nn_input - torch.mean(nn_input))/torch.max(torch.abs(nn_input))
         nn_map = model.net(nn_input)
 
         nn_map = nn_map[0,0,:,:].detach().numpy()

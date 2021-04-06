@@ -70,6 +70,13 @@ class sampleConv2D(nn.Module):
         ]
 
         layers = []
+
+        # add normalization at start
+        layers.append(
+            nn.InstanceNorm2d(
+                num_features=1, eps=1e-10, affine=False)
+        )
+
         for i in range(n_blocks-1):
             block = [
                 nn.Conv2d(

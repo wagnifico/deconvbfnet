@@ -35,7 +35,7 @@ class DeconvNetDataset(Dataset):
 
     """
 
-    def __init__(self,data,normalize=True):
+    def __init__(self,data,normalize=False):
 
         if type(data) is str:
             data_np = np.load(data)

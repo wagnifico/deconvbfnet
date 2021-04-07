@@ -76,7 +76,7 @@ def compare_methods(
             image_CNN.set_clim([0,1])
             sources_CNN = ax.plot(
                 sources[:,0],sources[:,1],'xg',
-                linewidth=0.75,markersize=3)[0]
+                linewidth=0.5,markersize=2.5)[0]
             ax.set_title('CNN', size=7)
 
             # list to store the classical deconvolution methods images
@@ -109,7 +109,7 @@ def compare_methods(
                 sources_convs.append(
                     ax.plot(
                         sources[:,0],sources[:,1],'xg',
-                        linewidth=0.75,markersize=3)[0]
+                        linewidth=0.5,markersize=2.5)[0]
                 )
 
                 # defining the colomap/colorbar limits
@@ -132,7 +132,7 @@ def compare_methods(
         figure_filename = \
             f'{results_folder:}/comparison_{case_name:}_{case_ind:06d}.png'
         print(f'{current_proc._identity[0]} - {figure_filename}')
-        fig.savefig(figure_filename, dpi=350)
+        fig.savefig(figure_filename, dpi=400)
 
         counter += 1
 

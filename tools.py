@@ -17,7 +17,7 @@ class SharedArr():
 
     More details in `create_shared_array` and `read_shared_array` functions
     descriptions
-    
+
     """
 
     def __init__(self,smm,arr):
@@ -132,7 +132,7 @@ def split_cases(number_cases,number_workers,cumulative=False):
     if cumulative:
         cases_indexes = [np.arange(cases_list[0])]
         for n in cases_list[1:]:
-            cases_indexes.append( cases_indexes[-1][-1] + np.arange(1,n+1) )
+            cases_indexes.append( cases_indexes[-1][-1] + np.arange(1,n+1,dtype=int) )
         cases_list = cases_indexes
 
     return cases_list

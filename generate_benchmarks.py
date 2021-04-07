@@ -29,6 +29,8 @@ import numpy as np
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
+import tools
+
 
 def calc(sources,frequency,grid,signal_generator):
     """ Function to define a random source distribution and calculate
@@ -97,7 +99,6 @@ def calc(sources,frequency,grid,signal_generator):
 if __name__ == '__main__':
     
     parser = argparse.ArgumentParser()
-    parser.add_argument('-n',default=1000,type=int)
     parser.add_argument('-workers',default=5,type=int)
     parser.add_argument('-datafolder',default=None,type=str)
     parser.add_argument('-filename',default=None,type=str)
@@ -116,7 +117,6 @@ if __name__ == '__main__':
     frequency = args.frequency # frequency of beamforming, Hz
     bf_frequency = frequency
     number_workers = args.workers
-    number_cases = args.n
     
     filename = args.filename
     if filename is None:
@@ -172,23 +172,17 @@ if __name__ == '__main__':
     
     # split the cases equally among the workers
     number_cases = len(sources)
-    cases_per_worker = number_cases // number_workers
-    cases_list = [cases_per_worker for i in range(number_workers)]
-    index_to_add = 0
-    while sum(cases_list) < number_cases:
-        if index_to_add > len(cases_list) - 1:
-            index_to_add = 0
-        else:
-            index_to_add += 1
-        cases_list[index_to_add] += 1
+    cases_list = tools.split_cases(
+        number_cases,number_workers,cumulative=True)
+    
     # selecting the corresponding list of sources to be given to each worker
     sources_list = []
     counter_cases = 0
     for cases_per_worker in cases_list:
         sources_list.append(
-            sources[counter_cases:counter_cases+cases_per_worker])
-        counter_cases += cases_per_worker
-    
+            [sources[index_case] for index_case in cases_per_worker]
+            )
+
     print('Generating synthetic microphone signals...\n')
     print(f'number of cases: {number_cases:d}')
     print(f'number of workers: {number_workers:d}')

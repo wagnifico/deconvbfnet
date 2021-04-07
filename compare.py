@@ -197,7 +197,7 @@ if __name__ == '__main__':
         number_cases = database.shape[0]
 
         list_cases = tools.split_cases(
-            number_cases, number_workers,cumulative=True)
+            number_cases,number_workers,cumulative=True)
         print(list_cases)
 
         with multiprocessing.managers.SharedMemoryManager() as smm:

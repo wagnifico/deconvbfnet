@@ -40,6 +40,8 @@ import numpy as np
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
+import tools
+
 
 def calc(n_cases,number_sources,frequency,grid,signal_generator):
     """ Function to define a random source distribution and calculate
@@ -147,16 +149,8 @@ if __name__ == '__main__':
     number_sources = [args.min, args.max]
     
     # split the cases equally among the workers
-    cases_per_worker = number_cases // number_workers
-    cases_list = [cases_per_worker for i in range(number_workers)]
-    index_to_add = 0
-    while sum(cases_list) < number_cases:
-        if index_to_add > len(cases_list) - 1:
-            index_to_add = 0
-        else:
-            index_to_add += 1
-        cases_list[index_to_add] += 1
-    
+    cases_list = tools.split_cases(
+        number_cases, number_workers,cumulative=False)
     
     # Defining the microphone array
     # Underbrink with 65 microphones, placed at 1.2 meters from

@@ -12,6 +12,23 @@ import multiprocessing.shared_memory
 import numpy as np
 
 
+class SharedArr():
+    """ Class used for sharing arrays when using multiprocessing
+
+    More details in `create_shared_array` and `read_shared_array` functions
+    descriptions
+    
+    """
+
+    def __init__(self,smm,arr):
+        # creating shared array
+        self.shm, self.shape_sl, self.dtype = create_shared_array(smm,arr)
+
+    def read(self):
+        arr = read_shared_array((self.shm, self.shape_sl, self.dtype))
+        return arr
+
+
 def create_shared_array(smm,arr):
     """ Create a shared array for a given SharedMemoryManager
     
@@ -113,8 +130,8 @@ def split_cases(number_cases,number_workers,cumulative=False):
         cases_list[index_to_add] += 1
 
     if cumulative:
-        cases_indexes = [np.arange(list_cases[0])]
-        for n in list_cases[1:]:
+        cases_indexes = [np.arange(cases_list[0])]
+        for n in cases_list[1:]:
             cases_indexes.append( cases_indexes[-1][-1] + np.arange(1,n+1) )
         cases_list = cases_indexes
 

@@ -29,23 +29,20 @@ import network
 import tools
 
 
-
 def compare_methods(
-    indexes,beamforming_maps_adress,source_maps_adress,
-    nn_maps_adress,CSMs_adress):
+    indexes,shared_bf_maps,shared_source_maps,
+    shared_nn_maps,shared_CSMs):
     """ Function for comparing classical deconvolution methods and NN
     
     It produces images with the classical beamforming map, the DAMAS and
-    CLEAN-SC maps and the NN output map. To call it, the adresses of the
-    are necessary
+    CLEAN-SC maps and the NN output map. To call it, SharedArr instances of 
+    database and NN results are necessary
 
     """
-    
-    beamforming_maps = tools.read_shared_array(beamforming_maps_adress)
-    source_maps = tools.read_shared_array(source_maps_adress)
-    nn_maps = tools.read_shared_array(nn_maps_adress)
-    CSMs = tools.read_shared_array(CSMs_adress)
-    
+    beamforming_maps = shared_bf_maps.read()
+    source_maps = shared_source_maps.read()
+    nn_maps = shared_nn_maps.read()
+    CSMs = shared_CSMs.read()
 
     fig, axs = plt.subplots(
         nrows=1,ncols=4,figsize=(17.5/2.54,5/2.4),
@@ -205,17 +202,17 @@ if __name__ == '__main__':
 
         with multiprocessing.managers.SharedMemoryManager() as smm:
             # sharing variables
-            beamforming_maps_adress = tools.create_shared_array(smm, beamforming_maps)
-            source_maps_adress = tools.create_shared_array(smm, source_maps)
-            nn_maps_adress = tools.create_shared_array(smm, nn_maps)
-            CSMs_adress = tools.create_shared_array(smm, CSMs)
-        
+            shared_bf_maps = tools.SharedArr(smm, beamforming_maps)
+            shared_source_maps = tools.SharedArr(smm, source_maps)
+            shared_nn_maps = tools.SharedArr(smm, nn_maps)
+            shared_CSMs = tools.SharedArr(smm, CSMs)
+
             fun = functools.partial(
                 compare_methods,
-                beamforming_maps_adress=beamforming_maps_adress,
-                source_maps_adress=source_maps_adress,
-                nn_maps_adress=nn_maps_adress,
-                CSMs_adress=CSMs_adress,
+                shared_bf_maps=shared_bf_maps,
+                shared_source_maps=shared_source_maps,
+                shared_nn_maps=shared_nn_maps,
+                shared_CSMs=shared_CSMs,
                 )
 
             with multiprocessing.Pool(processes=number_workers,) as pool:

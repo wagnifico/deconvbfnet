@@ -96,10 +96,13 @@ def run(
             parameters_file = parameters
 
         # copy file to experiment folder
-        shutil.copy(
-            parameters_file,
-            experiment_folder + '/parameters.yaml'
-            )
+        try:
+            shutil.copy(
+                parameters_file,
+                experiment_folder + '/parameters.yaml'
+                )
+        except shutil.SameFileError:
+            pass
 
         with open(parameters_file) as file:
             parameters = yaml.load(file, Loader=yaml.FullLoader)

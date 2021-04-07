@@ -175,17 +175,18 @@ class PrintCallback(Callback):
     
     def on_train_start(self, trainer, pl_module):
         print('\nstart\n')
-        print('{:^8} {:^16} {:^16}'.format(
-            'epoch', 'train_loss', 'val_loss'))
+        print('{:^8} {:^16} {:^16} {:^16}'.format(
+            'epoch', 'train_loss', 'val_loss', 'val/train'))
         self.convergence = []
     
     def on_train_epoch_end(self, trainer, pl_module, outputs):
+        train_loss = trainer.logged_metrics['train_loss'].cpu() # seding to cpu!
+        val_loss = trainer.logged_metrics['val_loss'].cpu()
         values = [
             pl_module.current_epoch, 
-            trainer.logged_metrics['train_loss'].cpu(), # seding to cpu!
-            trainer.logged_metrics['val_loss'].cpu(),
+            train_loss,val_loss,val_loss/train_loss
             ]
-        print('  {:06d} {:16.8e} {:16.8e}'.format(*values))
+        print('  {:06d} {:16.8e} {:16.8e} {:16.4f}'.format(*values))
         self.convergence.append(values)
     
     def on_train_end(self, trainer, pl_module):

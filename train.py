@@ -157,10 +157,17 @@ def run(
         period=epochs//10,
         save_last=True,
     )
-    
+
+    early_stop_callback = pl.callbacks.early_stopping.EarlyStopping(
+        monitor='val_loss', min_delta=0.0, patience=5,
+        verbose=False, mode='min',strict=True
+        )
+
     trainer = pl.Trainer(
         max_epochs=epochs,
-        callbacks=[network.PrintCallback(figs_folder)],
+        callbacks=[
+            network.PrintCallback(figs_folder),
+            early_stop_callback],
         checkpoint_callback=checkpoint_callback,
         gpus=gpus,
         progress_bar_refresh_rate=0,

@@ -77,6 +77,7 @@ class TukeyPadding(nn.Module):
     def forward(self, x):
         return self.pad(x) * self.kernel
 
+
 class sampleConv2D(nn.Module):
     """ Network architecture
 

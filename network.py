@@ -40,7 +40,6 @@ class TukeyPadding(nn.Module):
             limites 
         offset: applied push to the transiton outside the channel
         
-         
     """
     def __init__(self,kernel_size,padding=1,border=3,offset=2):
         super().__init__()
@@ -69,8 +68,8 @@ class TukeyPadding(nn.Module):
                 window = window.T.repeat(grid.shape[1],1,)
 
             kernel *= window
-            
-        # Reshape to depthwise convolutional weight
+        
+        # reshape to depthwise convolutional weight
         kernel = kernel.view(1, 1, *kernel.size())
         
         self.kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))

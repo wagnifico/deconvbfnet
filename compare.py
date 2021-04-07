@@ -3,10 +3,7 @@
 """
 
 Script for comparing model with classical deconvolution methods
-It uses Beamlib implementations
-
-Wagner
-2021-04-01
+It uses Beamlib implementations of the deconvolution methods
 
 """
 
@@ -17,14 +14,12 @@ import functools
 import multiprocessing
 import multiprocessing.managers
 
-
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
-
 import network
 import tools
 
@@ -39,6 +34,9 @@ def compare_methods(
     database and NN results are necessary
 
     """
+
+    current_proc = multiprocessing.current_process()
+    
     beamforming_maps = shared_bf_maps.read()
     source_maps = shared_source_maps.read()
     nn_maps = shared_nn_maps.read()
@@ -76,7 +74,8 @@ def compare_methods(
             # defining the colomap/colorbar limits
             image_CNN.set_clim([0,1])
             sources_CNN = ax.plot(
-                sources[:,0],sources[:,1],'xg',markersize=3)[0]
+                sources[:,0],sources[:,1],'xg',
+                linewidth=0.75,markersize=3)[0]
             ax.set_title('CNN', size=7)
 
             # list to store the classical deconvolution methods images
@@ -107,7 +106,9 @@ def compare_methods(
 
                 # plotting the sources positions
                 sources_convs.append(
-                    ax.plot(sources[:,0],sources[:,1],'xg',markersize=3)[0]
+                    ax.plot(
+                        sources[:,0],sources[:,1],'xg',
+                        linewidth=0.75,markersize=3)[0]
                 )
 
                 # defining the colomap/colorbar limits
@@ -129,7 +130,7 @@ def compare_methods(
 
         figure_filename = \
             f'{results_folder:}/comparison_{case_name:}_{case_ind:06d}.png'
-        print(figure_filename)
+        print(f'{current_proc._identity[0]} - {figure_filename}')
         fig.savefig(figure_filename, dpi=350)
 
         counter += 1
@@ -176,8 +177,7 @@ if __name__ == '__main__':
 
     # loop for several deconvolutio techniques
     database_folder = './database/'
-    #for case_name in ('benchmarks','random'):
-    for case_name in ['benchmarks']:
+    for case_name in ('benchmarks','random'):
 
         filename  = f'{database_folder:}/{case_name:}.npy'
         database = np.load(filename)
@@ -198,7 +198,14 @@ if __name__ == '__main__':
 
         list_cases = tools.split_cases(
             number_cases,number_workers,cumulative=True)
-        print(list_cases)
+        
+        print('\nEvaluating in parallel...')
+        print(f'number of cases: {number_cases:d}')
+        print(f'number of workers: {number_workers:d}')
+        print('cases per worker:\n')
+        for index_worker, cases in enumerate(list_cases):
+            print(f'{index_worker} ({cases})')
+        print('\n')
 
         with multiprocessing.managers.SharedMemoryManager() as smm:
             # sharing variables
@@ -217,4 +224,6 @@ if __name__ == '__main__':
 
             with multiprocessing.Pool(processes=number_workers,) as pool:
                 results = pool.map(func=fun,iterable=list_cases,)
+        
+    print('\nDone\n')
 

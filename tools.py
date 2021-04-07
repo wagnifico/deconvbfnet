@@ -2,16 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 
-Functions for plotting the results
+Functions for parallelizing the calculations
 
 """
 
-
 import multiprocessing
-
 import multiprocessing.shared_memory
-import multiprocessing.managers
-
 
 import numpy as np
 
@@ -59,7 +55,7 @@ def create_shared_array(smm,arr):
     return arr_shm, shape_sl, arr.dtype
 
 
-def read_shared_array(arr_shm,shape_sl,dtype):
+def read_shared_array(adress):
     """ Recover a shared array for a given SharedMemory and ShareableList
     
     Must be called within the shared memory manager. Arguments are as
@@ -68,9 +64,10 @@ def read_shared_array(arr_shm,shape_sl,dtype):
     ARGUMENTS
     ----------
     
-        arr_shm: SharedMemory instance with the 1D data
-        shape_sl: ShareableList with the original shape of array
-        dtype: type of the data
+        adress: tuple containing the information for reafing the array:
+            - arr_shm: SharedMemory instance with the 1D data
+            - shape_sl: ShareableList with the original shape of array
+            - dtype: type of the data
         
     RETURNS
     ----------
@@ -78,8 +75,47 @@ def read_shared_array(arr_shm,shape_sl,dtype):
         arr: numpy array
     
     """
+    arr_shm, shape_sl, dtype = adress
     shape = list(shape_sl)
     arr = np.ndarray((np.prod(shape)), dtype=dtype, buffer=arr_shm.buf)
     arr = arr.reshape(shape)
     
     return arr
+
+
+def split_cases(number_cases,number_workers,cumulative=False):
+    """ Split number of cases equally among the workers
+
+    ARGUMENTS
+    ---------
+
+        number_cases: integer with the number of cases
+        number_workers: integer with the number of workers to split the cases
+        cumulative: boolean, if True the returned list indicates a
+            cumulative list. Optional, default is False
+
+    RETURNS
+    ----------
+
+        cases_list: list with the number of cases per worker or with lists of
+            indexes per worker (if `cumulative` is True)
+
+    """ 
+    cases_per_worker = number_cases // number_workers
+    cases_list = [cases_per_worker for i in range(number_workers)]
+    index_to_add = 0
+
+    while sum(cases_list) < number_cases:
+        if index_to_add > len(cases_list) - 1:
+            index_to_add = 0
+        else:
+            index_to_add += 1
+        cases_list[index_to_add] += 1
+
+    if cumulative:
+        cases_indexes = [np.arange(list_cases[0])]
+        for n in list_cases[1:]:
+            cases_indexes.append( cases_indexes[-1][-1] + np.arange(1,n+1) )
+        cases_list = cases_indexes
+
+    return cases_list

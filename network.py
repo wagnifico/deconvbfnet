@@ -124,7 +124,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
-            TukeyPadding(kernel_size=shape), 
+            TukeyPadding(kernel_size=[shape[0]+2]*2), 
         ]
 
         layers = []
@@ -137,16 +137,15 @@ class sampleConv2D(nn.Module):
 
         for i in range(n_blocks-1):
             block = [
+                list_paddings[selected_paddings[i]],
                 nn.Conv2d(
                     channels[i], channels[i+1],
                     kernel_size=kernel_size, padding=0,
-                    )
-                ]
+                )
+            ]
             if activated[i]:
                 block.append(nn.ReLU(inplace=True))
             
-            block.append(list_paddings[selected_paddings[i]])
-
             [layers.append(operation) for operation in block]
 
         # adding final block

@@ -23,6 +23,60 @@ from pytorch_lightning.callbacks import Callback
 import visualize
 
 
+class TukeyPadding(nn.Module):
+    """ Tukey window padding 
+    
+    Applies a Tukey window for every dimension of the tensor. First, a 
+    replication padding is applied followed by the product of the tensor by
+    a kernel (same size of the channels).
+    
+    One can change amplitude of the product at the borders by combining the
+    parameters `border` and `offset`
+    
+    ARGUMENTS
+    ----------
+    
+        size: channel size
+        padding: size of padding
+        border: number of points used for the transition at the border
+            limites 
+        offset: applied push to the transiton outside the channel
+        
+         
+    """
+    def __init__(self,kernel_size,padding=1,border=3,offset=2):
+        super().__init__()
+        
+        self.pad = nn.ReplicationPad2d(1)
+        
+        kernel = 1
+        mesh_grids = torch.meshgrid(
+            [ torch.arange(size + 2*padding) for size in kernel_size ]
+        )
+        
+        aN = border*2
+        for axis, (size, grid) in enumerate(zip(kernel_size, mesh_grids)):
+            window = np.ones((grid.shape[axis] + 2*offset,1))
+            range_border = torch.arange(0,aN//2)
+            window[range_border,0] = 1/2*(
+                1 - torch.cos(2*np.pi*range_border/(aN)) )
+            window[-(range_border+1),:] = window[range_border,:]
+            if axis == 0:
+                window = torch.tensor(
+                    window[offset:-offset]).repeat(1,grid.shape[0])
+            else:
+                window = torch.tensor(
+                    window[offset:-offset].T).repeat(grid.shape[1],1)
+            kernel *= window
+            
+        # Reshape to depthwise convolutional weight
+        kernel = kernel.view(1, 1, *kernel.size())
+        
+        self.kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))
+    
+    def forward(self, x):
+        return self.pad(x) * self.kernel
+
 class sampleConv2D(nn.Module):
     """ Network architecture
 
@@ -42,6 +96,7 @@ class sampleConv2D(nn.Module):
                 0: replication padding
                 1: reflection padding
                 2: zero padding
+                3: custom TukeyPadding
                 
             Optional, default is all 0 (replication padding). There is
             no padding for the final block.
@@ -52,6 +107,7 @@ class sampleConv2D(nn.Module):
     """
     
     def __init__(self,
+        shape,
         channels=[16,32,64,32,16,8],
         selected_paddings=[0,0,0,0,0,0],
         activated=[True,True,True,True,True,True,False]
@@ -67,6 +123,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
+            nn.TukeyPadding(kernel_size=shape)
         ]
 
         layers = []

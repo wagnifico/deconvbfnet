@@ -10,6 +10,7 @@ It uses Beamlib implementations of the deconvolution methods
 import os
 import sys
 import yaml
+import argparse
 import functools
 import multiprocessing
 import multiprocessing.managers
@@ -138,9 +139,34 @@ def compare_methods(
 
 if __name__ == '__main__':
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-parameters',default=None)
+    parser.add_argument('-experiment_folder',default=None)
+    parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-num_workers',default=10,type=int)
 
-    number_workers = 10
-    scan_grid_n = 21
+    args = parser.parse_args()
+
+    experiment_folder = args.experiment_folder
+    if experiment_folder is None:
+        experiment_folder = os.getcwd() + '/' + experiment
+    
+    # by default, consider the sample parameters file
+    parameters = args.parameters
+    if not isinstance(parameters, dict):
+        if parameters is None:
+            parameters_file = library_folder + '/parameters.yaml'
+        else:
+            parameters_file = parameters
+        with open(parameters_file) as file:
+            parameters = yaml.load(file, Loader=yaml.FullLoader)
+    database_folder = args.database_folder
+    if database_folder is None:
+        database_folder = os.getcwd() + '/database/'
+
+    number_workers = args.num_workers
+
+    scan_grid_n = parameters['shape'][0]
     grid_points = scan_grid_n*scan_grid_n
 
 
@@ -161,7 +187,6 @@ if __name__ == '__main__':
     
     # loading the neural network and loading the checkpoint with
     # the optimized weights
-    experiment_folder = './ReplicationPad2d'
     ckpts_folder = experiment_folder + '/ckpts'
     results_folder = experiment_folder + '/results'
 
@@ -169,7 +194,8 @@ if __name__ == '__main__':
         parameters = yaml.load(file, Loader=yaml.FullLoader)
     net = network.sampleConv2D(**parameters)
     # displaying architecture on terminal
-    # net.summary()
+    net.summary()
+
     model = network.DeconvNetModule.load_from_checkpoint(
         ckpts_folder+'/best.ckpt',net=net)
     model.eval()

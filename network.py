@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Simple convolutional neural network to be used to deconvolute
-beamforming maps
+
+Convolutional neural network to be used to deconvolute
+beamforming maps.
 
 Neural network architecture and callbacks
-
-Wagner
-2021-03-09
 
 """
 
@@ -36,7 +34,7 @@ class TukeyPadding(nn.Module):
     ARGUMENTS
     ----------
     
-        size: channel size
+        kernel_size: channel size
         padding: size of padding
         border: number of points used for the transition at the border
             limites 
@@ -47,11 +45,13 @@ class TukeyPadding(nn.Module):
     def __init__(self,kernel_size,padding=1,border=3,offset=2):
         super().__init__()
         
-        self.pad = nn.ReplicationPad2d(1)
+        default_type = torch.tensor([1.0]).dtype
+
+        self.pad = nn.ReplicationPad2d(padding=padding)
         
         kernel = 1
         mesh_grids = torch.meshgrid(
-            [ torch.arange(size + 2*padding) for size in kernel_size ]
+            [ torch.arange(size) for size in kernel_size ]
         )
         
         aN = border*2
@@ -61,12 +61,13 @@ class TukeyPadding(nn.Module):
             window[range_border,0] = 1/2*(
                 1 - torch.cos(2*np.pi*range_border/(aN)) )
             window[-(range_border+1),:] = window[range_border,:]
+            window = torch.tensor(window[offset:-offset],dtype=default_type)
+
             if axis == 0:
-                window = torch.tensor(
-                    window[offset:-offset]).repeat(1,grid.shape[0])
+                window = window.repeat(1,grid.shape[0],)
             else:
-                window = torch.tensor(
-                    window[offset:-offset].T).repeat(grid.shape[1],1)
+                window = window.T.repeat(grid.shape[1],1,)
+
             kernel *= window
             
         # Reshape to depthwise convolutional weight
@@ -124,7 +125,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
-            TukeyPadding(kernel_size=shape),
+            TukeyPadding(kernel_size=shape), 
         ]
 
         layers = []
@@ -142,7 +143,6 @@ class sampleConv2D(nn.Module):
                     kernel_size=kernel_size, padding=0,
                     )
                 ]
-            
             if activated[i]:
                 block.append(nn.ReLU(inplace=True))
             

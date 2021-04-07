@@ -21,7 +21,7 @@ from pytorch_lightning.callbacks import Callback
 import visualize
 
 
-class TukeyPadding(nn.Module):
+class TukeyPad2d(nn.Module):
     """ Tukey window padding 
     
     Applies a Tukey window for every dimension of the tensor. First, a 
@@ -97,7 +97,7 @@ class sampleConv2D(nn.Module):
                 0: replication padding
                 1: reflection padding
                 2: zero padding
-                3: custom TukeyPadding
+                3: custom Tukey padding
                 
             Optional, default is all 0 (replication padding). There is
             no padding for the final block.
@@ -124,7 +124,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
-            TukeyPadding(kernel_size=[shape[0]+2]*2), 
+            TukeyPad2d(kernel_size=[shape[0]+2]*2), 
         ]
 
         layers = []

@@ -124,7 +124,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
-            nn.TukeyPadding(kernel_size=shape)
+            TukeyPadding(kernel_size=shape),
         ]
 
         layers = []

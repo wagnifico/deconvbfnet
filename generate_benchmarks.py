@@ -131,12 +131,16 @@ if __name__ == '__main__':
         Na=8, Nm=8, v=5*np.pi/16, r0=0.1, rmax=0.5,
         array_center=[0,0], z=1.2, center_mic=True,
         )
+    # export array in xml format
+    array.export(f'{data_folder}/array.xml')
     
     # Defining the the scanning grid
     # Uniform square mesh, from -0.5 to 0.5 with 15 points on each side
-    grid = beamlib.scan.Uniform(
+    grid = beamlib.grid.Uniform(
         n=scan_grid_n,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
-    
+    # export scanning grid in xml format
+    grid.export(f'{data_folder}/grid.xml')
+
     method = beamlib.imaging.ConventionalBF(
         array=array,grid=grid,frequency=frequency)
 

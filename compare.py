@@ -25,8 +25,10 @@ import deconvnetlib
 
 
 def compare_methods(
-    indexes,shared_bf_maps,shared_source_maps,
-    shared_nn_maps,shared_CSMs):
+    indexes,
+    beamforming_args,
+    shared_bf_maps,shared_source_maps,
+    shared_nn_maps,shared_CSMs,filename_format):
     """ Function for comparing classical deconvolution methods and NN
     
     It produces images with the classical beamforming map, the DAMAS and
@@ -85,12 +87,11 @@ def compare_methods(
             image_CNN.set_data(nn_map)
             sources_CNN.set_data(sources[:,0],sources[:,1])
 
-
         method_ind = 0
         for method, ax in zip(
-                [beamlib.imaging.ConventionalBF(**method_args),
-                beamlib.imaging.DAMAS(**method_args),
-                beamlib.imaging.CLEAN_SC(**method_args),
+                [beamlib.imaging.ConventionalBF(**beamforming_args),
+                beamlib.imaging.DAMAS(**beamforming_args),
+                beamlib.imaging.CLEAN_SC(**beamforming_args),
                 ],
                 axs[:-1]
             ):
@@ -128,8 +129,8 @@ def compare_methods(
                 label=r'$\Delta$ source power, dB',
                 ax=ax, shrink=0.4, fraction=0.04,)
 
-        figure_filename = \
-            f'{results_folder:}/comparison_{case_name:}_{case_ind:06d}.png'
+        figure_filename = filename_format.format(case_ind)
+
         print(f'{current_proc._identity[0]} - {figure_filename}')
         fig.savefig(figure_filename, dpi=400)
 
@@ -146,28 +147,17 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
-    experiment_folder = args.experiment_folder
-    if experiment_folder is None:
-        experiment_folder = os.getcwd() + '/' + experiment
-    
-    # by default, consider the sample parameters file
-    parameters = args.parameters
-    if not isinstance(parameters, dict):
-        if parameters is None:
-            parameters_file = library_folder + '/parameters.yaml'
-        else:
-            parameters_file = parameters
-        with open(parameters_file) as file:
-            parameters = yaml.load(file, Loader=yaml.FullLoader)
+    # loading the neural network and loading the optimized weights
+    model, parameters, folders = deconvnetlib.loader.load_model(
+        args.experiment_folder,args.parameters,
+        checkpoint_file=None,verbose=True)
+
     database_folder = args.database_folder
-    if database_folder is None:
-        database_folder = os.getcwd() + '/database/'
-
+    if database_folder is None: database_folder = os.getcwd() + '/database/'
     number_workers = args.num_workers
-
+    
     scan_grid_n = parameters['shape'][0]
     grid_points = scan_grid_n*scan_grid_n
-
 
     # Defining the microphone array
     # Underbrink with 65 microphones, placed at 1.2 meters from
@@ -181,37 +171,17 @@ if __name__ == '__main__':
     # Uniform square mesh, from -0.5 to 0.5 with 15 points on each side
     grid = beamlib.scan.Uniform(
         n=scan_grid_n,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
-
-    method_args = dict(array=array,grid=grid,frequency=2000)
     
-    # loading the neural network and loading the checkpoint with
-    # the optimized weights
-    ckpts_folder = experiment_folder + '/ckpts'
-    results_folder = experiment_folder + '/results'
-
-    with open(experiment_folder + '/parameters.yaml') as file:
-        parameters = yaml.load(file, Loader=yaml.FullLoader)
-    net = deconvnetlib.network.sampleConv2D(**parameters)
-    # displaying architecture on terminal
-    net.summary()
-
-    model = deconvnetlib.network.DeconvNetModule.load_from_checkpoint(
-        ckpts_folder+'/best.ckpt',net=net)
-    model.eval()
-
-
-    # loop for several deconvolutio techniques
-    database_folder = './database/'
+    beamforming_args = dict(array=array,grid=grid,frequency=2000)
+    
+    # loop for several deconvolution techniques
     for case_name in ('benchmarks','random'):
 
-        filename  = f'{database_folder:}/{case_name:}.npy'
-        database = np.load(filename)
+        database = np.load(f'{database_folder:}/{case_name:}.npy')
+        CSMs = np.load(f'{database_folder:}/{case_name:}_CSM.npy')
 
         beamforming_maps = database[:,0,:,:]
         source_maps = database[:,1,:,:]
-
-        filename  = f'{database_folder:}/{case_name:}_CSM.npy'
-        CSMs = np.load(filename)
 
         # using the database tensors as is to eval the model only once
         nn_input = torch.tensor(
@@ -227,10 +197,14 @@ if __name__ == '__main__':
         print('\nEvaluating in parallel...')
         print(f'number of cases: {number_cases:d}')
         print(f'number of workers: {number_workers:d}')
-        print('cases per worker:\n')
+        print('cases distribution:')
         for index_worker, cases in enumerate(list_cases):
-            print(f'{index_worker} ({cases})')
+            print(f'\t{index_worker}: {cases}')
         print('\n')
+
+        results_path = folders['results']
+        filename_format = \
+            f'{results_path:}/comparison_{case_name:}_' + r'{:06d}.png'
 
         with multiprocessing.managers.SharedMemoryManager() as smm:
             # sharing variables
@@ -241,10 +215,12 @@ if __name__ == '__main__':
 
             fun = functools.partial(
                 compare_methods,
+                beamforming_args=beamforming_args,
                 shared_bf_maps=shared_bf_maps,
                 shared_source_maps=shared_source_maps,
                 shared_nn_maps=shared_nn_maps,
                 shared_CSMs=shared_CSMs,
+                filename_format=filename_format,
                 )
 
             with multiprocessing.Pool(processes=number_workers,) as pool:

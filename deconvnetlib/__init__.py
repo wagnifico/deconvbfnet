@@ -19,5 +19,6 @@ import deconvnetlib.modules
 import deconvnetlib.network
 
 # for dealing with the fields
+import deconvnetlib.loader
 import deconvnetlib.tools
 import deconvnetlib.visualize

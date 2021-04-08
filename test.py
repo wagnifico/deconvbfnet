@@ -115,32 +115,12 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
-    # by default, consider the experiment folder as the directory where
-    # the script was called
-    experiment_folder = args.experiment_folder
-    if experiment_folder is None:
-        experiment_folder = os.getcwd()
-    
-    # by default, consider the parameters file in experiments folder
-    parameters_file = args.parameters
-    if parameters_file is None:
-        parameters_file = experiment_folder + '/parameters.yaml'
-    with open(parameters_file) as file:
-        parameters = yaml.load(file, Loader=yaml.FullLoader)
-
-    figs_folder = f'{experiment_folder}/figs/'
-    results_folder = f'{experiment_folder}/results/'
-    ckpts_folder = f'{experiment_folder}/ckpts/'
-    for folder in [results_folder]: os.makedirs(folder, exist_ok=True)
     database_folder = args.database_folder
     if database_folder is None: database_folder = './database/'
 
-    net = deconvnetlib.network.sampleConv2D(**parameters)
-    # displaying architecture on terminal
-    net.summary()
-    model = deconvnetlib.network.DeconvNetModule.load_from_checkpoint(
-        ckpts_folder+'best.ckpt',net=net)
-    model.eval()
+    model, parameters, folders = deconvnetlib.loader.load_model(
+        args.experiment_folder,args.parameters,
+        checkpoint_file=None,verbose=True)
 
     for case_name in ('benchmarks','random'):
         filename  = f'{database_folder:}/{case_name:}.npy'

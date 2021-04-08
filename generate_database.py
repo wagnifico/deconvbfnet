@@ -221,11 +221,11 @@ if __name__ == '__main__':
 
             index_case += 1
     
-    path = f'{data_folder:}/{filename}.npy'
+    path = f'{data_folder:}/{filename}_f{frequency:05d}Hz.npy'
     print(f'\nSaving file\n {path}')
     np.save(path,data)
 
-    path = f'{data_folder:}/{filename}_CSM.npy'
+    path = f'{data_folder:}/{filename}_f{frequency:05d}Hz_CSM.npy'
     print(f'\nSaving file\n {path}')
     np.save(path,CSMs)
     

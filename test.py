@@ -63,7 +63,7 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
             name = 'test'
     print(f'\nEvaluating: {name:} ...\n')
     
-    result_file_format = name + '_result_{:06d}'
+    result_file_format = 'result_' + name + '_{:06d}'
 
     # considering big batch such as to get all cases
     data_loader = torch.utils.data.DataLoader(

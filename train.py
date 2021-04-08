@@ -33,7 +33,7 @@ def set_seed(seed):
 def run(
     parameters=None,
     experiment='test',experiment_folder=None,
-    database_folder=None,
+    database_folder=None,database_format=None,
     epochs=100,deterministic=False,
     num_workers=4,batch_size=500,
     ):
@@ -58,6 +58,10 @@ def run(
         database_folder: string with the path where to read the database. 
             Optional, default (None) will consider subfolder `database` of
             current working folder.
+        
+        database_format: string with the format of the files with the database.
+            Name of the file may include information such as the frequency.
+            Optional, default (None) considers default filenames.
 
         epochs: number of epochs. Optional, default is 100.
 
@@ -131,10 +135,11 @@ def run(
 
     loader_dict = dict(num_workers=num_workers,batch_size=batch_size)
 
+    if database_format is None: database_format = r'{:}.npy'
     train_dataset = deconvnetlib.dataset.DeconvNetDataset(
-        f'{database_folder:}/training.npy')
+        f'{database_folder:}/' + database_format.format('training'))
     valid_dataset = deconvnetlib.dataset.DeconvNetDataset(
-        f'{database_folder:}/validation.npy')
+        f'{database_folder:}/' + database_format.format('validation'))
     
     train_loader = torch.utils.data.DataLoader(
         train_dataset,**loader_dict,shuffle=True)
@@ -209,6 +214,7 @@ if __name__ == '__main__':
     parser.add_argument('-experiment',default=None)
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-database_format',default=None)
     parser.add_argument('-epochs',default=100,type=int)
     parser.add_argument('-num_workers',default=4,type=int)
     parser.add_argument('-batch_size',default=500,type=int)

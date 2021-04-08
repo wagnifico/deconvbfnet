@@ -143,6 +143,7 @@ if __name__ == '__main__':
     parser.add_argument('-parameters',default=None)
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-database_format',default=None)
     parser.add_argument('-array',default=None)
     parser.add_argument('-grid',default=None)
     parser.add_argument('-num_workers',default=10,type=int)
@@ -156,6 +157,9 @@ if __name__ == '__main__':
 
     database_folder = args.database_folder
     if database_folder is None: database_folder = os.getcwd() + '/database/'
+    database_format = args.database_format
+    if database_format is None: database_format = '{:}.npy'
+
     number_workers = args.num_workers
     
     scan_grid_n = parameters['shape'][0]
@@ -176,8 +180,10 @@ if __name__ == '__main__':
     # loop for several deconvolution techniques
     for case_name in ('benchmarks','random'):
 
-        database = np.load(f'{database_folder:}/{case_name:}.npy')
-        CSMs = np.load(f'{database_folder:}/{case_name:}_CSM.npy')
+        database = np.load(
+            f'{database_folder:}/' + database_format.format(case_name))
+        CSMs = np.load(
+            f'{database_folder:}/' + database_format.format(case_name + '_CSM'))
 
         beamforming_maps = database[:,0,:,:]
         source_maps = database[:,1,:,:]

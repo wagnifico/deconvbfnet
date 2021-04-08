@@ -225,7 +225,7 @@ if __name__ == '__main__':
     print(f'\nSaving file\n {path}')
     np.save(path,data)
 
-    path = f'{data_folder:}/{filename}_f{frequency:05d}Hz_CSM.npy'
+    path = f'{data_folder:}/{filename}_CSM_f{frequency:05d}Hz.npy'
     print(f'\nSaving file\n {path}')
     np.save(path,CSMs)
     

@@ -112,18 +112,21 @@ if __name__ == '__main__':
     parser.add_argument('-parameters',default=None)
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-database_format',default=None)
 
     args = parser.parse_args()
 
     database_folder = args.database_folder
     if database_folder is None: database_folder = './database/'
+    database_format = args.database_format
+    if database_format is None: database_format = '{:}.npy'
 
     model, parameters, folders = deconvnetlib.loader.load_model(
         args.experiment_folder,args.parameters,
         checkpoint_file=None,verbose=True)
 
     for case_name in ('benchmarks','random'):
-        filename  = f'{database_folder:}/{case_name:}.npy'
+        filename = f'{database_folder:}/' + database_format.format(case_name)
         losses, count_target, count_estimation, ratios = evaluate_model(
             model,filename,plot=True)
 

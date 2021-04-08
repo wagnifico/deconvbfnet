@@ -40,7 +40,7 @@ import numpy as np
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
-import tools
+import deconvnetlib
 
 
 def calc(n_cases,number_sources,frequency,grid,signal_generator):
@@ -149,7 +149,7 @@ if __name__ == '__main__':
     number_sources = [args.min, args.max]
     
     # split the cases equally among the workers
-    cases_list = tools.split_cases(
+    cases_list = deconvnetlib.tools.split_cases(
         number_cases, number_workers,cumulative=False)
     
     # Defining the microphone array

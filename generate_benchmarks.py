@@ -29,7 +29,7 @@ import numpy as np
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
-import tools
+import deconvnetlib
 
 
 def calc(sources,frequency,grid,signal_generator):
@@ -172,7 +172,7 @@ if __name__ == '__main__':
     
     # split the cases equally among the workers
     number_cases = len(sources)
-    cases_list = tools.split_cases(
+    cases_list = deconvnetlib.tools.split_cases(
         number_cases,number_workers,cumulative=True)
     
     # selecting the corresponding list of sources to be given to each worker

@@ -14,12 +14,11 @@ import numpy as np
 import torch
 from torch import nn
 import torch.nn.functional as F
-
 import pytorch_lightning as pl
 from pytorch_lightning.callbacks import Callback
 
-import visualize
-import modules
+import deconvnetlib.visualize
+import deconvnetlib.modules
 
 
 class sampleConv2D(nn.Module):
@@ -68,7 +67,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
-            modules.TukeyPad2d(kernel_size=[shape[0]+2]*2), 
+            deconvnetlib.modules.TukeyPad2d(kernel_size=[shape[0]+2]*2), 
         ]
 
         layers = []
@@ -182,7 +181,7 @@ class DeconvNetModule(pl.LightningModule):
         
         # generating a figure with the source map (target), beamforming map
         # (input) and deconvoluted map (output)
-        fig, ax = visualize.plot_evaluation(
+        fig, ax = deconvnetlib.visualize.plot_evaluation(
             x, y, y_hat,
             filename=self.hparams["results_folder"]+'/test_result_{:06d}')
         

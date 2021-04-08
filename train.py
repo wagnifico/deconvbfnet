@@ -17,10 +17,7 @@ import torch
 import pytorch_lightning as pl
 from pytorch_lightning.callbacks import ModelCheckpoint
 
-import network
-import visualize
-import dataset
-import callbacks
+import deconvnetlib
 
 
 def set_seed(seed):
@@ -126,9 +123,9 @@ def run(
 
     loader_dict = dict(num_workers=num_workers,batch_size=batch_size)
 
-    train_dataset = dataset.DeconvNetDataset(
+    train_dataset = deconvnetlib.dataset.DeconvNetDataset(
         f'{database_folder:}/training.npy')
-    valid_dataset = dataset.DeconvNetDataset(
+    valid_dataset = deconvnetlib.dataset.DeconvNetDataset(
         f'{database_folder:}/validation.npy')
     
     train_loader = torch.utils.data.DataLoader(
@@ -136,7 +133,7 @@ def run(
     valid_loader = torch.utils.data.DataLoader(
         valid_dataset,**loader_dict)
 
-    net = network.sampleConv2D(**parameters)
+    net = deconvnetlib.network.sampleConv2D(**parameters)
     # displaying architecture on terminal
     net.summary()
 
@@ -167,7 +164,7 @@ def run(
     trainer = pl.Trainer(
         max_epochs=epochs,
         callbacks=[
-            callbacks.PrintCallback(figs_folder),
+            deconvnetlib.callbacks.PrintCallback(figs_folder),
             early_stop_callback],
         checkpoint_callback=checkpoint_callback,
         gpus=gpus,
@@ -180,7 +177,7 @@ def run(
         experiment_folder=experiment_folder,
         results_folder=results_folder,
     )
-    model = network.DeconvNetModule(net,hparams)
+    model = deconvnetlib.network.DeconvNetModule(net,hparams)
     trainer.fit(
         model,
         train_dataloader=train_loader,

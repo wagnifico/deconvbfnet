@@ -15,7 +15,7 @@ import torch.nn.functional as F
 import pytorch_lightning as pl
 from pytorch_lightning.callbacks import Callback
 
-import visualize
+import deconvnetlib.visualize
 
 
 class PrintCallback(Callback):
@@ -43,7 +43,7 @@ class PrintCallback(Callback):
     
     def on_train_end(self, trainer, pl_module):
         values = np.array(self.convergence)
-        fig, ax = visualize.plot_convergence(
+        fig, ax = deconvnetlib.visualize.plot_convergence(
             values[:,0],values[:,1],values[:,2])
         
         fig.savefig(

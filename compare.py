@@ -21,8 +21,7 @@ import matplotlib.pyplot as plt
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
-import network
-import tools
+import deconvnetlib
 
 
 def compare_methods(
@@ -192,11 +191,11 @@ if __name__ == '__main__':
 
     with open(experiment_folder + '/parameters.yaml') as file:
         parameters = yaml.load(file, Loader=yaml.FullLoader)
-    net = network.sampleConv2D(**parameters)
+    net = deconvnetlib.network.sampleConv2D(**parameters)
     # displaying architecture on terminal
     net.summary()
 
-    model = network.DeconvNetModule.load_from_checkpoint(
+    model = deconvnetlib.network.DeconvNetModule.load_from_checkpoint(
         ckpts_folder+'/best.ckpt',net=net)
     model.eval()
 
@@ -222,7 +221,7 @@ if __name__ == '__main__':
 
         number_cases = database.shape[0]
 
-        list_cases = tools.split_cases(
+        list_cases = deconvnetlib.tools.split_cases(
             number_cases,number_workers,cumulative=True)
         
         print('\nEvaluating in parallel...')
@@ -235,10 +234,10 @@ if __name__ == '__main__':
 
         with multiprocessing.managers.SharedMemoryManager() as smm:
             # sharing variables
-            shared_bf_maps = tools.SharedArr(smm, beamforming_maps)
-            shared_source_maps = tools.SharedArr(smm, source_maps)
-            shared_nn_maps = tools.SharedArr(smm, nn_maps)
-            shared_CSMs = tools.SharedArr(smm, CSMs)
+            shared_bf_maps = deconvnetlib.tools.SharedArr(smm, beamforming_maps)
+            shared_source_maps = deconvnetlib.tools.SharedArr(smm, source_maps)
+            shared_nn_maps = deconvnetlib.tools.SharedArr(smm, nn_maps)
+            shared_CSMs = deconvnetlib.tools.SharedArr(smm, CSMs)
 
             fun = functools.partial(
                 compare_methods,

@@ -4,9 +4,6 @@
 
 Testing script
 
-Wagner
-2021-04-01
-
 """
 
 import os
@@ -18,9 +15,7 @@ import torch
 import pytorch_lightning as pl
 from pytorch_lightning.callbacks import ModelCheckpoint
 
-import network
-import visualize
-import dataset
+import deconvnetlib
 
 
 def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
@@ -59,7 +54,7 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
     """
 
     # extracting the casename from the filename
-    data_set = dataset.DeconvNetDataset(data)
+    data_set = deconvnetlib.dataset.DeconvNetDataset(data)
 
     if name is None:
         if type(data) is str:
@@ -96,7 +91,7 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
         # generating a figure with the source map (target), beamforming
         # map (input) and deconvoluted map (output)
         if plot:
-            fig, ax = visualize.plot_evaluation(
+            fig, ax = deconvnetlib.visualize.plot_evaluation(
                 x, y, y_hat,
                 filename=model.hparams["results_folder"]+'/'+result_file_format)
     
@@ -140,10 +135,10 @@ if __name__ == '__main__':
     database_folder = args.database_folder
     if database_folder is None: database_folder = './database/'
 
-    net = network.sampleConv2D(**parameters)
+    net = deconvnetlib.network.sampleConv2D(**parameters)
     # displaying architecture on terminal
     net.summary()
-    model = network.DeconvNetModule.load_from_checkpoint(
+    model = deconvnetlib.network.DeconvNetModule.load_from_checkpoint(
         ckpts_folder+'best.ckpt',net=net)
     model.eval()
 

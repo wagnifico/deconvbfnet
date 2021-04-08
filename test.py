@@ -18,7 +18,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 import deconvnetlib
 
 
-def evaluate_model(model,data,name=None,plot=True,epsilon=1e-2):
+def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
     """ Evaluating the model for a given database
     
     ARGUMENTS

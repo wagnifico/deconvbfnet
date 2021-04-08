@@ -124,16 +124,26 @@ if __name__ == '__main__':
     model, parameters, folders = deconvnetlib.loader.load_model(
         args.experiment_folder,args.parameters,
         checkpoint_file=None,verbose=True)
+    experiment_folder = folders['exp']
 
     for case_name in ('benchmarks','random'):
         filename = f'{database_folder:}/' + database_format.format(case_name)
         losses, count_target, count_estimation, ratios = evaluate_model(
             model,filename,plot=True)
 
-        print('{:>12} {:>8} {:>8} {:>8}'.format(
-            'loss','target','output','ratio')
-        )
-        for loss, tar, est, ratio in zip(
-            losses, count_target, count_estimation, ratios):
-            print(f'{loss:12.4e} {int(tar):8d} {int(est):8d} {ratio:8.2f}')
-        print('\n')
+        log_file = f'{experiment_folder}/log.test_{case_name}.csv'
+        with open(log_file,'w') as f:
+            f.write('{:>5},{:>12},{:>8},{:>8},{:>8}\n'.format(
+                '#','loss','target','output','ratio')
+            )
+            for ind, (loss, tar, est, ratio) in enumerate(
+                zip(losses, count_target, count_estimation, ratios)
+            ):
+                f.write(
+                    f'{ind:05d},{loss:12.4e},{int(tar):8d},'
+                    f'{int(est):8d},{ratio:8.2f}\n'
+                    )
+        
+        with open(log_file,'r') as f:
+            print(f.read())
+            print('\n')

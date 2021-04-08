@@ -38,9 +38,33 @@ def plot_convergence(epochs,train_loss,val_loss):
     return fig, ax
 
 
-def plot_grid(X, Y, A, ax=None):
+def plot_grid(X, Y, A, ax=None, cmap='hot_r'):
     """ Plot array A as a rectangular grid
     
+    ARGUMENTS
+    ----------
+
+        X, Y: mesh grids indicating the x and y coordinates of the points
+        
+        A: 2D array to be plotted
+        
+        ax: axis where to plot the array. Optional, if None (default), a 
+            new figure is created
+
+        cmap: colormap. Default is reverse hot colormap (`hot_r`), with white
+            at the beginning and black at the end
+
+    RETURNS
+    ----------
+        
+        fig: figure that is parent of the axis. If axis is given as input,
+            returns the current figure
+
+        ax: axis with the plotted image. If axis is given as input, returns
+            the same
+
+        mappable: plotted image
+
     """
     
     scan_grid_n = A.shape[-1]
@@ -60,7 +84,7 @@ def plot_grid(X, Y, A, ax=None):
     mappable = ax.imshow(
         A.reshape(scan_grid_n,scan_grid_n),
         interpolation='none',
-        cmap='hot_r',
+        cmap=cmap,
         extent=[grid_x[0]-dx/2,grid_x[-1]+dx/2,
                 grid_y[0]-dy/2,grid_y[-1]+dy/2],
         origin='lower',

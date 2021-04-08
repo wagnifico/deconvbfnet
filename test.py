@@ -132,7 +132,7 @@ if __name__ == '__main__':
             model,filename,plot=True)
 
         result_file = f'{experiment_folder}/test.{case_name}.csv'
-        with open(log_file,'w') as f:
+        with open(result_file,'w') as f:
             f.write('{:>5},{:>12},{:>8},{:>8},{:>8}\n'.format(
                 '#','loss','target','output','ratio')
             )

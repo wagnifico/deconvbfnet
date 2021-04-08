@@ -11,6 +11,7 @@ import random
 import argparse
 import yaml
 import shutil
+import warnings
 
 import numpy as np
 import torch
@@ -110,10 +111,17 @@ def run(
 
     if deterministic:
         set_seed(1)
-        print('Setting determinisitc flags')
-        torch.use_deterministic_algorithms(True)
-        torch.backends.cudnn.benchmark = False
-        torch.backends.cudnn.deterministic = True
+        if gpus > 0:
+            warnings.warn(
+                f'Current pytorch deterministic implementations on GPU\'s are '
+                f'only available for ZeroPad2d. Thus, the determinisitic flag '
+                f'just sets the random number seeds. Truly determinitic '
+                f'trainings are only possible with CPU\'s')
+        else:
+            print('Setting determinisitc flags...')
+            torch.use_deterministic_algorithms(True)
+            torch.backends.cudnn.benchmark = False
+            torch.backends.cudnn.deterministic = True
     
     figs_folder = f'{experiment_folder}/figs/'
     results_folder = f'{experiment_folder}/results/'

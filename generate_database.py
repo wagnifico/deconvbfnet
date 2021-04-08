@@ -23,7 +23,7 @@ Exemple:
     python generate_databse.py -n=500 -min=1 -max=5 -filename=data_training
     
     For generating file `data_training.npy` with 500 cases, with
-    1 to 5 sources at frequency 200 Hz, for a grid 20 x 20.
+    1 to 5 sources at frequency 2000 Hz, for a grid 20 x 20.
 
 TODO: adapt to custom microphone array, custom scanning grid size,
       random amplitudes, etc...

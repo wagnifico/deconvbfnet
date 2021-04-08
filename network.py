@@ -19,67 +19,7 @@ import pytorch_lightning as pl
 from pytorch_lightning.callbacks import Callback
 
 import visualize
-
-
-class TukeyPad2d(nn.Module):
-    """ Tukey window padding 
-    
-    Applies a Tukey window for every dimension of the tensor. First, a 
-    replication padding is applied followed by the product of the tensor by
-    a kernel (same size of the channels).
-    
-    One can change amplitude of the product at the borders by combining the
-    parameters `border` and `offset`
-    
-    ARGUMENTS
-    ----------
-    
-        kernel_size: channel size
-        padding: size of padding
-        border: number of points used for the transition at the border
-            limites 
-        offset: applied push to the transiton outside the channel
-        
-    """
-    def __init__(self,kernel_size,padding=1,border=3,offset=2):
-        super().__init__()
-        
-        default_type = torch.tensor([1.0]).dtype
-
-        self.pad = nn.ReplicationPad2d(padding=padding)
-        
-        kernel = 1
-        mesh_grids = torch.meshgrid(
-            [ torch.arange(size) for size in kernel_size ]
-        )
-        
-        aN = border*2
-        for axis, (size, grid) in enumerate(zip(kernel_size, mesh_grids)):
-            window = np.ones((grid.shape[axis] + 2*offset,1))
-            range_border = torch.arange(0,aN//2)
-            window[range_border,0] = 1/2*(
-                1 - torch.cos(2*np.pi*range_border/(aN)) )
-            window[-(range_border+1),:] = window[range_border,:]
-            window = torch.tensor(window[offset:-offset],dtype=default_type)
-
-            if axis == 0:
-                window = window.repeat(1,grid.shape[0],)
-            else:
-                window = window.T.repeat(grid.shape[1],1,)
-
-            kernel *= window
-        
-        # reshape to depthwise convolutional weight
-        kernel = kernel.view(1, 1, *kernel.size())
-
-        # send kernel to gpu, if available
-        if torch.cuda.is_available():
-            kernel = kernel.to('cuda')
-        
-        self.kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))
-    
-    def forward(self, x):
-        return self.pad(x) * self.kernel
+import modules
 
 
 class sampleConv2D(nn.Module):
@@ -128,7 +68,7 @@ class sampleConv2D(nn.Module):
             nn.ReplicationPad2d(1),
             nn.ReflectionPad2d(1),
             nn.ZeroPad2d(1),
-            TukeyPad2d(kernel_size=[shape[0]+2]*2), 
+            modules.TukeyPad2d(kernel_size=[shape[0]+2]*2), 
         ]
 
         layers = []
@@ -170,39 +110,6 @@ class sampleConv2D(nn.Module):
     def summary(self):
         info = str(self)
         print(f'\nNeural network architecture:\n\n{info}\n\n')
-
-
-class PrintCallback(Callback):
-    
-    def __init__(self, folder):
-        self.destination_folder = folder
-    
-    def on_train_start(self, trainer, pl_module):
-        print('\nstart\n')
-        print('{:^8} {:^16} {:^16} {:^16}'.format(
-            'epoch', 'train_loss', 'val_loss', 'val/train'))
-        self.convergence = []
-    
-    def on_train_epoch_end(self, trainer, pl_module, outputs):
-        train_loss = trainer.logged_metrics['train_loss'].cpu() # seding to cpu!
-        val_loss = trainer.logged_metrics['val_loss'].cpu()
-        values = [
-            pl_module.current_epoch, 
-            train_loss,
-            val_loss,
-            val_loss/train_loss,
-            ]
-        print('  {:06d} {:16.8e} {:16.8e} {:16.4f}'.format(*values))
-        self.convergence.append(values)
-    
-    def on_train_end(self, trainer, pl_module):
-        values = np.array(self.convergence)
-        fig, ax = visualize.plot_convergence(
-            values[:,0],values[:,1],values[:,2])
-        
-        fig.savefig(
-            f'{self.destination_folder:}/graph_convergence.png',dpi=300)
-        print('\nend\n')
 
 
 class DeconvNetModule(pl.LightningModule):

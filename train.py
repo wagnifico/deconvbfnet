@@ -20,6 +20,7 @@ from pytorch_lightning.callbacks import ModelCheckpoint
 import network
 import visualize
 import dataset
+import callbacks
 
 
 def set_seed(seed):
@@ -166,7 +167,7 @@ def run(
     trainer = pl.Trainer(
         max_epochs=epochs,
         callbacks=[
-            network.PrintCallback(figs_folder),
+            callbacks.PrintCallback(figs_folder),
             early_stop_callback],
         checkpoint_callback=checkpoint_callback,
         gpus=gpus,

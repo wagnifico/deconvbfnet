@@ -11,7 +11,8 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg') # backend only
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FixedLocator
+import matplotlib.ticker
+
 
 FIGURE_SIZE=(8/2.54,6/2.54)
 FIGURE_SIZE_LARGE=(16/2.54,5/2.54)
@@ -65,8 +66,8 @@ def plot_grid(X, Y, A, ax=None):
         origin='lower',
         )
     
-    ax.xaxis.set_minor_locator(FixedLocator(x_grid_limits))
-    ax.yaxis.set_minor_locator(FixedLocator(y_grid_limits))
+    ax.xaxis.set_minor_locator(matplotlib.ticker.FixedLocator(x_grid_limits))
+    ax.yaxis.set_minor_locator(matplotlib.ticker.FixedLocator(y_grid_limits))
     ax.grid(which='minor', color='gray', linestyle='-', linewidth=0.5)
     ax.tick_params(axis='both', which='major', labelsize=6)
     ax.tick_params(axis='both', which='minor', size=0)
@@ -138,20 +139,28 @@ def plot_evaluation(x,y,y_hat,filename):
             scan_y = scan_x.copy()
             scan_X, scan_Y = np.meshgrid(scan_x,scan_y)
             
-            images = []
+            images, cbars = [], []
             for arr, ax, label in zip(data,axs,labels):
-                
                 _, _, image = plot_grid(scan_X,scan_Y,arr,ax=ax,)
                 images.append(image)
-                
-                add_colorbar(
-                    fig,image,ax=ax,
-                    shrink=0.5,pad=0.0,fraction=0.10,aspect=30)
+                cbars.append(
+                    add_colorbar(
+                        fig,image,ax=ax,
+                        shrink=0.5,pad=0.0,fraction=0.10,aspect=30)
+                )
                 ax.xaxis.set_label_position('top')
                 ax.set_xlabel(label, fontsize=7)
             
             axs[1].set_yticks([])
             axs[2].set_yticks([])
+
+            # using scientific notation for beamforming map colorbar
+            mf = matplotlib.ticker.ScalarFormatter(useMathText=True)
+            mf.set_powerlimits((0, 0))
+            cbars[1].ax.yaxis.set_major_formatter(mf)
+            offset_text = cbars[1].ax.yaxis.get_offset_text()
+            offset_text.set_size(6)
+            offset_text.set_horizontalalignment('center')
 
             # force colorbar limits of deconvoluted map - in order to
             # make a direct comparison with the source map
@@ -165,3 +174,11 @@ def plot_evaluation(x,y,y_hat,filename):
         index += 1
 
     return fig, axs
+
+
+def fancy_scientific(string):
+    """ Convert value in scientific notation to mathtext """
+    values = string.split('e')
+    base = values[0]
+    exponent = values[1]
+    return f'${base:}' + r'~\times~' + f'{exponent:d}$'

@@ -78,8 +78,15 @@ def plot_grid(X, Y, A, ax=None):
 def add_colorbar(fig,mappable,ax=None,label=None,**kwargs):
     """ Add colorbar to a figure for a given mappable
     
-    
-        kwargs: colorbar args
+    ARGUMENTS
+    ----------
+
+        fig: figure where to create the colorbar
+        mappable: mappable associated to the colorbar
+        ax: axis to create the colorbar. Optional, default is None (consider
+            the current axis)
+        label: string with the label to be added as the colorbar title
+        **kwargs: colorbar args
     
      """
 
@@ -105,8 +112,7 @@ def plot_evaluation(x,y,y_hat,filename):
         y: tensor with a batch of target, format (batch,1,nx,ny)
         y_hat: tensor with a batch of estimations, format (batch,1,nx,ny)
         filename: string with file format indicating the filename, must
-                  include a place to indicate the number of the test pair
-    
+            include a place to indicate the number of the test pair
     
     """
     
@@ -168,6 +174,11 @@ def plot_evaluation(x,y,y_hat,filename):
         else:
             for arr, image in zip(data, images):
                 image.set_data(arr)
+
+        # update colormap limits for beamforming map
+        images[1].set_clim([np.min(data[1]),np.max(data[1])])
+        cbars[1].ax.yaxis.set_major_formatter(mf)
+        cbars[1].ax.yaxis.get_offset_text().set_horizontalalignment('center')
 
         if index % 10 == 0: print(f'{index:06d}/{number_cases:06d}')
         fig.savefig(filename.format(index),dpi=350)

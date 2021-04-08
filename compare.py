@@ -143,6 +143,8 @@ if __name__ == '__main__':
     parser.add_argument('-parameters',default=None)
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
+    parser.add_argument('-array',default=None)
+    parser.add_argument('-grid',default=None)
     parser.add_argument('-num_workers',default=10,type=int)
 
     args = parser.parse_args()
@@ -159,18 +161,15 @@ if __name__ == '__main__':
     scan_grid_n = parameters['shape'][0]
     grid_points = scan_grid_n*scan_grid_n
 
-    # Defining the microphone array
-    # Underbrink with 65 microphones, placed at 1.2 meters from
-    # the focal plan
-    array = beamlib.arrays.Underbrink(
-        Na=8, Nm=8, v=5*np.pi/16, r0=0.1, rmax=0.5,
-        array_center=[0,0], z=1.2, center_mic=True,
-        )
-    
-    # Defining the the scanning grid
-    # Uniform square mesh, from -0.5 to 0.5 with 15 points on each side
-    grid = beamlib.scan.Uniform(
-        n=scan_grid_n,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
+    # Load the microphone array
+    array = args.array
+    if array is None: array = database_folder + '/array.xml'
+    array = beamlib.arrays.ArrayBase(array)
+
+    # Load the scanning grid
+    grid = args.grid
+    if grid is None: grid = database_folder + '/grid.xml'
+    grid = beamlib.grid.GridBase(grid)
     
     beamforming_args = dict(array=array,grid=grid,frequency=2000)
     

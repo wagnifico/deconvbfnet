@@ -71,6 +71,10 @@ class TukeyPad2d(nn.Module):
         
         # reshape to depthwise convolutional weight
         kernel = kernel.view(1, 1, *kernel.size())
+
+        # send kernel to gpu, if available
+        if torch.cuda.is_available():
+            kernel = kernel.to('cuda')
         
         self.kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))
     

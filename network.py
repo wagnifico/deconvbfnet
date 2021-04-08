@@ -184,7 +184,9 @@ class PrintCallback(Callback):
         val_loss = trainer.logged_metrics['val_loss'].cpu()
         values = [
             pl_module.current_epoch, 
-            train_loss,val_loss,val_loss/train_loss
+            train_loss,
+            val_loss,
+            val_loss/train_loss,
             ]
         print('  {:06d} {:16.8e} {:16.8e} {:16.4f}'.format(*values))
         self.convergence.append(values)

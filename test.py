@@ -131,7 +131,7 @@ if __name__ == '__main__':
         losses, count_target, count_estimation, ratios = evaluate_model(
             model,filename,plot=True)
 
-        log_file = f'{experiment_folder}/log.test_{case_name}.csv'
+        result_file = f'{experiment_folder}/test.{case_name}.csv'
         with open(log_file,'w') as f:
             f.write('{:>5},{:>12},{:>8},{:>8},{:>8}\n'.format(
                 '#','loss','target','output','ratio')
@@ -144,6 +144,6 @@ if __name__ == '__main__':
                     f'{int(est):8d},{ratio:8.2f}\n'
                     )
         
-        with open(log_file,'r') as f:
+        with open(result_file,'r') as f:
             print(f.read())
             print('\n')

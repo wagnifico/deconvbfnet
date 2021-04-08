@@ -167,6 +167,9 @@ def plot_evaluation(x,y,y_hat,filename):
             offset_text = cbars[1].ax.yaxis.get_offset_text()
             offset_text.set_size(6)
             offset_text.set_horizontalalignment('center')
+            # set a different colormap to the beamforming map so there is no
+            # confusion with the other two plots
+            images[1].set_cmap('inferno_r')
 
             # force colorbar limits of deconvoluted map - in order to
             # make a direct comparison with the source map

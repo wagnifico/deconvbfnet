@@ -13,15 +13,7 @@ import multiprocessing.shared_memory
 import numpy as np
 
 
-def check_version():
-    is_main = multiprocessing.current_process().name == 'MainProcess' 
-    if is_main:
-        VERSION = os.popen(
-            'git --git-dir={:}/../.git describe --tags'.format(
-                os.path.dirname(__file__))
-                ).read()
-        # displays deconvnetlib's version on the terminal
-        print(f'\nDeconvnetlib version: {VERSION}')
+
 
 
 class SharedArr():

@@ -11,3 +11,18 @@ import deconvnetlib.network
 import deconvnetlib.loader
 import deconvnetlib.tools
 import deconvnetlib.visualize
+
+
+
+import os
+from multiprocessing import current_process
+
+def check_version():
+    """ Displays deconvnetlib's version on the terminal """
+    is_main = current_process().name == 'MainProcess' 
+    if is_main:
+        VERSION = os.popen(
+            'git --git-dir={:}/../.git describe --tags'.format(
+                os.path.dirname(__file__))
+                ).read()
+        print(f'Deconvnetlib version: {VERSION}')

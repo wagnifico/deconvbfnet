@@ -21,7 +21,9 @@ import matplotlib.pyplot as plt
 
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
+beamlib.check_version()
 import deconvnetlib
+deconvnetlib.check_version()
 
 
 def compare_methods(

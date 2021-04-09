@@ -19,6 +19,7 @@ import pytorch_lightning as pl
 from pytorch_lightning.callbacks import ModelCheckpoint
 
 import deconvnetlib
+deconvnetlib.tools.check_version()
 
 
 def set_seed(seed):

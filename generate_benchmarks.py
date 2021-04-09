@@ -30,6 +30,7 @@ import numpy as np
 sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
 import beamlib
 import deconvnetlib
+deconvnetlib.tools.check_version()
 
 
 def calc(sources,frequency,grid,signal_generator):

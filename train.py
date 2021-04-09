@@ -12,6 +12,7 @@ import argparse
 import yaml
 import shutil
 import warnings
+import timeit
 
 import numpy as np
 import torch
@@ -192,11 +193,14 @@ def run(
         results_folder=results_folder,
     )
     model = deconvnetlib.network.DeconvNetModule(net,hparams)
+
+    start = timeit.default_timer()
     trainer.fit(
         model,
         train_dataloader=train_loader,
         val_dataloaders=valid_loader,
         )
+    end = timeit.default_timer()
     
     # copying the best model checkpoint file
     shutil.copy(
@@ -204,6 +208,7 @@ def run(
         ckpts_folder + '/best.ckpt'
     )
 
+    print(f'Elapsed time (in seconds): {end - start:12.3f}')
     print('#'*72)
 
 

@@ -9,7 +9,6 @@ It uses Beamlib implementations of the deconvolution methods
 
 import os
 import sys
-import yaml
 import argparse
 import functools
 import multiprocessing
@@ -41,7 +40,7 @@ def compare_methods(
 
     current_proc = multiprocessing.current_process()
     
-    beamforming_maps = shared_bf_maps.read()
+    #beamforming_maps = shared_bf_maps.read() # recalculating the beamforming map
     source_maps = shared_source_maps.read()
     nn_maps = shared_nn_maps.read()
     CSMs = shared_CSMs.read()
@@ -70,13 +69,18 @@ def compare_methods(
         ax = axs[-1]
 
         if counter == 0:
+            
+            # convert to dB
+            nn_map_level = beamlib.imaging.calculate_level(nn_map)
             _, _, image_CNN = beamlib.visualize.surface.plot_grid(
-                grid.x,grid.y,nn_map,ax=ax)
+                grid.x,grid.y,nn_map_level,ax=ax)
             cbar = beamlib.visualize.surface.add_colorbar(
-                fig, image_CNN, ax=ax, shrink=0.4, fraction=0.04,)
+                fig, image_CNN,
+                label=r'$\Delta$ source power, dB',
+                ax=ax, shrink=0.4, fraction=0.04,)
             
             # defining the colomap/colorbar limits
-            image_CNN.set_clim([0,1])
+            image_CNN.set_clim([-15,0])
             sources_CNN = ax.plot(
                 sources[:,0],sources[:,1],'xg',
                 linewidth=0.5,markersize=2.5)[0]
@@ -86,7 +90,7 @@ def compare_methods(
             # and sources plots
             image_convs, sources_convs = [], []
         else:
-            image_CNN.set_data(nn_map)
+            image_CNN.set_data(beamlib.imaging.calculate_level(nn_map))
             sources_CNN.set_data(sources[:,0],sources[:,1])
 
         method_ind = 0
@@ -99,7 +103,7 @@ def compare_methods(
             ):
             
             # performing the beamforming calculation
-            beamforming_map = method.solve(CSM)
+            method.solve(CSM)
         
             # plotting the result
             if counter == 0:
@@ -124,12 +128,6 @@ def compare_methods(
                 sources_convs[method_ind].set_data(
                     sources[:,0],sources[:,1])
                 method_ind += 1
-
-        if counter == 0:
-            cbar = beamlib.visualize.surface.add_colorbar(
-                fig, image_convs[-1],
-                label=r'$\Delta$ source power, dB',
-                ax=ax, shrink=0.4, fraction=0.04,)
 
         figure_filename = filename_format.format(case_ind)
 
@@ -180,8 +178,8 @@ if __name__ == '__main__':
     beamforming_args = dict(array=array,grid=grid,frequency=2000)
     
     # loop for several deconvolution techniques
-    for case_name in ('benchmarks','random'):
-
+    # for case_name in ('benchmarks','random'):
+    for case_name in (['benchmarks']):
         database = np.load(
             f'{database_folder:}/' + database_format.format(case_name))
         CSMs = np.load(

@@ -208,7 +208,7 @@ def plot_evaluation(x,y,y_hat,filename):
         cbars[1].ax.yaxis.get_offset_text().set_horizontalalignment('center')
 
         if index % 10 == 0: print(f'{index:06d}/{number_cases:06d}')
-        fig.savefig(filename.format(index),dpi=350)
+        fig.savefig(filename.format(index),dpi=350,transparent=True)
         index += 1
 
     return fig, axs

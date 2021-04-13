@@ -29,7 +29,8 @@ def compare_methods(
     indexes,
     beamforming_args,
     shared_bf_maps,shared_source_maps,
-    shared_nn_maps,shared_CSMs,filename_format):
+    shared_nn_maps,shared_CSMs,
+    filename_format,loss_function):
     """ Function for comparing classical deconvolution methods and NN
     
     It produces images with the classical beamforming map, the DAMAS and
@@ -38,15 +39,24 @@ def compare_methods(
 
     """
 
+    threshold = -15
+    colorbar_ticks = [-15,-10,-5,0]
     current_proc = multiprocessing.current_process()
     
     #beamforming_maps = shared_bf_maps.read() # recalculating the beamforming map
     source_maps = shared_source_maps.read()
     nn_maps = shared_nn_maps.read()
     CSMs = shared_CSMs.read()
-
+    
+    scan_grid_n = source_maps.shape[-1]
+    grid_points = scan_grid_n*scan_grid_n
+    
+    calc_loss = lambda est, target: model.loss(
+        torch.tensor(est).unsqueeze(0), torch.tensor(target).unsqueeze(0) )
+    
+    
     fig, axs = plt.subplots(
-        nrows=1,ncols=4,figsize=(17.5/2.54,5/2.4),
+        nrows=1,ncols=4,figsize=(17.5/2.54,4.5/2.4),
         sharex=True,sharey=True,
         constrained_layout=True
         )
@@ -54,22 +64,26 @@ def compare_methods(
     counter = 0
     for case_ind in indexes:
 
-        source_map = source_maps[case_ind,:,:].reshape((grid_points,1))
+        source_map = source_maps[case_ind,:,:]
+        source_map_list = source_map.reshape((grid_points,1))
         nn_map = nn_maps[case_ind,0,:,:]
         CSM = CSMs[case_ind]
 
+        
         # selecting the sources location based on the map and the grid
-        list_positions = np.arange(np.size(source_map))
+        list_positions = np.arange(np.size(source_map_list))
         list_positions = np.expand_dims(list_positions,-1)
 
-        sources_index = list_positions[source_map > 0]
+        sources_index = list_positions[source_map_list > 0]
         sources = np.array(
             [grid.coordinates[s,:] for s in sources_index])
 
         ax = axs[-1]
-
+        nn_loss = calc_loss(nn_map/np.max(nn_map),source_map)
+        loss_string = deconvnetlib.visualize.fancy_scientific(f'{nn_loss:.2e}')
+        ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
+        
         if counter == 0:
-            
             # convert to dB
             nn_map_level = beamlib.imaging.calculate_level(nn_map)
             _, _, image_CNN = beamlib.visualize.surface.plot_grid(
@@ -77,14 +91,18 @@ def compare_methods(
             cbar = beamlib.visualize.surface.add_colorbar(
                 fig, image_CNN,
                 label=r'$\Delta$ source power, dB',
-                ax=ax, shrink=0.4, fraction=0.04,)
+                ax=ax, shrink=0.6, fraction=0.025, aspect=30)
+            cbar.ax.yaxis.set_tick_params(pad=1)
+            cbar.set_ticks(colorbar_ticks)
+            cbar.ax.tick_params(length=2.0,width=0.5)
             
             # defining the colomap/colorbar limits
-            image_CNN.set_clim([-15,0])
+            image_CNN.set_clim([threshold,0])
             sources_CNN = ax.plot(
                 sources[:,0],sources[:,1],'xg',
                 linewidth=0.5,markersize=2.5)[0]
-            ax.set_title('CNN', size=7)
+            ax.set_title('CNN', size=8)
+            ax.set_xticks([]), ax.set_yticks([])
 
             # list to store the classical deconvolution methods images
             # and sources plots
@@ -104,6 +122,13 @@ def compare_methods(
             
             # performing the beamforming calculation
             method.solve(CSM)
+            
+            # calculating the loss
+            method_map = method.A/np.max(method.A)
+            method_map = np.abs(method_map.reshape((scan_grid_n,scan_grid_n)))
+            method_loss = calc_loss(method_map,source_map)
+            loss_string = deconvnetlib.visualize.fancy_scientific(f'{method_loss:.2e}')
+            ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
         
             # plotting the result
             if counter == 0:
@@ -119,9 +144,10 @@ def compare_methods(
                 )
 
                 # defining the colomap/colorbar limits
-                mappable.set_clim([-15,0])
+                mappable.set_clim([threshold,0])
                 
-                ax.set_title(method.name, size=7)
+                ax.set_title(method.name, size=8)
+                ax.set_xticks([]), ax.set_yticks([])
             else:
                 image_convs[method_ind].set_data(
                     method.level.reshape(scan_grid_n,scan_grid_n))
@@ -132,7 +158,7 @@ def compare_methods(
         figure_filename = filename_format.format(case_ind)
 
         print(f'{current_proc._identity[0]} - {figure_filename}')
-        fig.savefig(figure_filename, dpi=400)
+        fig.savefig(figure_filename, dpi=400, transparent=True)
 
         counter += 1
 
@@ -162,9 +188,6 @@ if __name__ == '__main__':
 
     number_workers = args.num_workers
     
-    scan_grid_n = parameters['shape'][0]
-    grid_points = scan_grid_n*scan_grid_n
-
     # Load the microphone array
     array = args.array
     if array is None: array = database_folder + '/array.xml'
@@ -178,8 +201,7 @@ if __name__ == '__main__':
     beamforming_args = dict(array=array,grid=grid,frequency=2000)
     
     # loop for several deconvolution techniques
-    # for case_name in ('benchmarks','random'):
-    for case_name in (['benchmarks']):
+    for case_name in ('benchmarks','random'):
         database = np.load(
             f'{database_folder:}/' + database_format.format(case_name))
         CSMs = np.load(
@@ -226,6 +248,7 @@ if __name__ == '__main__':
                 shared_nn_maps=shared_nn_maps,
                 shared_CSMs=shared_CSMs,
                 filename_format=filename_format,
+                loss_function=model.loss,
                 )
 
             with multiprocessing.Pool(processes=number_workers,) as pool:

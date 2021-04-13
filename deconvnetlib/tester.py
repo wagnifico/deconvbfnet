@@ -66,16 +66,89 @@ class Tester():
                     )
         
         with open(result_file,'r') as f:
-            print(f.read())
-            print('\n')
+            print(f.read() + '\n')
         
         
-    def compare():
-        pass
+    def compare(self,case_name,array=None,grid=None,
+                frequency=2000,workers=10):
+        
+        # load the microphone array and the scanning grid
+        if array is None: array = self.database_folder + '/array.xml'
+        array = beamlib.arrays.ArrayBase(array)
+        if grid is None: grid = self.database_folder + '/grid.xml'
+        grid = beamlib.grid.GridBase(grid)
+        
+        beamforming_args = dict(array=array,grid=grid,frequency=frequency)
+        methods = [
+            beamlib.imaging.ConventionalBF(**beamforming_args),
+            beamlib.imaging.DAMAS(**beamforming_args),
+            beamlib.imaging.CLEAN_SC(**beamforming_args)
+        ]
+                
+                
+        database = np.load(
+            f'{self.database_folder:}/' +
+            self.database_format.format(case_name))
+        CSMs = np.load(
+            f'{self.database_folder:}/' +
+            self.database_format.format(case_name + '_CSM'))
+
+        beamforming_maps = database[:,0,:,:]
+        source_maps = database[:,1,:,:]
+
+        # using the database tensors as is to eval the model only once
+        nn_input = torch.tensor(
+            beamforming_maps,dtype=torch.float32).unsqueeze(1)
+        nn_maps = self.model.net(nn_input)
+        nn_maps = nn_maps.detach().numpy()
+
+        number_cases = database.shape[0]
+
+        list_cases = deconvnetlib.tools.split_cases(
+            number_cases,workers,cumulative=True)
+        
+        print('\nEvaluating in parallel...')
+        print(f'number of cases: {number_cases:d}')
+        print(f'number of workers: {workers:d}')
+        print('cases distribution:')
+        for index_worker, cases in enumerate(list_cases):
+            print(f'\t{index_worker}: {cases}')
+        print('\n')
+
+        results_path = self.folders['results']
+        filename_format = \
+            f'{results_path:}/comparison_{case_name:}_f{frequency:06d}Hz_' + \
+            r'{:06d}.png'
+
+        with multiprocessing.managers.SharedMemoryManager() as smm:
+            # sharing variables
+            shared_bf_maps = deconvnetlib.tools.SharedArr(smm, beamforming_maps)
+            shared_source_maps = deconvnetlib.tools.SharedArr(smm, source_maps)
+            shared_nn_maps = deconvnetlib.tools.SharedArr(smm, nn_maps)
+            shared_CSMs = deconvnetlib.tools.SharedArr(smm, CSMs)
+
+            fun = functools.partial(
+                compare_methods,
+                methods=methods,
+                grid=grid,
+                shared_bf_maps=shared_bf_maps,
+                shared_source_maps=shared_source_maps,
+                shared_nn_maps=shared_nn_maps,
+                shared_CSMs=shared_CSMs,
+                filename_format=filename_format,
+                loss_function=self.model.loss,
+                )
+
+            with multiprocessing.Pool(processes=workers,) as pool:
+                results = pool.map(func=fun,iterable=list_cases,)
+                    
         
         
 def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
     """ Evaluating the model for a given database
+    
+    Grid and array are not necessary since it only accounts for the
+    disparity between the target and the estimated maps.
     
     ARGUMENTS
     ----------
@@ -159,15 +232,17 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
 
 def compare_methods(
     indexes,
-    beamforming_args,
+    methods,loss_function,grid,
     shared_bf_maps,shared_source_maps,
     shared_nn_maps,shared_CSMs,
-    filename_format,loss_function):
-    """ Function for comparing classical deconvolution methods and NN
+    filename_format):
+    """ Comparing the NN model to classical deconvolution methods
     
     It produces images with the classical beamforming map, the DAMAS and
     CLEAN-SC maps and the NN output map. To call it, SharedArr instances of 
     database and NN results are necessary
+    
+    
 
     """
 
@@ -183,7 +258,7 @@ def compare_methods(
     scan_grid_n = source_maps.shape[-1]
     grid_points = scan_grid_n*scan_grid_n
     
-    calc_loss = lambda est, target: model.loss(
+    calc_loss = lambda est, target: loss_function(
         torch.tensor(est).unsqueeze(0), torch.tensor(target).unsqueeze(0) )
     
     
@@ -211,6 +286,7 @@ def compare_methods(
             [grid.coordinates[s,:] for s in sources_index])
 
         ax = axs[-1]
+        # normalizing the NN ap so the comparison is compatible to others
         nn_loss = calc_loss(nn_map/np.max(nn_map),source_map)
         loss_string = deconvnetlib.visualize.fancy_scientific(f'{nn_loss:.2e}')
         ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
@@ -244,13 +320,7 @@ def compare_methods(
             sources_CNN.set_data(sources[:,0],sources[:,1])
 
         method_ind = 0
-        for method, ax in zip(
-                [beamlib.imaging.ConventionalBF(**beamforming_args),
-                beamlib.imaging.DAMAS(**beamforming_args),
-                beamlib.imaging.CLEAN_SC(**beamforming_args),
-                ],
-                axs[:-1]
-            ):
+        for method, ax in zip(methods,axs[:-1]):
             
             # performing the beamforming calculation
             method.solve(CSM)
@@ -295,96 +365,4 @@ def compare_methods(
         counter += 1
 
 
-if __name__ == '__main__':
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-parameters',default=None)
-    parser.add_argument('-experiment_folder',default=None)
-    parser.add_argument('-database_folder',default=None)
-    parser.add_argument('-database_format',default=None)
-    parser.add_argument('-array',default=None)
-    parser.add_argument('-grid',default=None)
-    parser.add_argument('-num_workers',default=10,type=int)
-
-    args = parser.parse_args()
-
-    # loading the neural network and loading the optimized weights
-    model, parameters, folders = deconvnetlib.loader.load_model(
-        args.experiment_folder,args.parameters,
-        checkpoint_file=None,verbose=True)
-
-    database_folder = args.database_folder
-    if database_folder is None: database_folder = os.getcwd() + '/database/'
-    database_format = args.database_format
-    if database_format is None: database_format = '{:}.npy'
-
-    number_workers = args.num_workers
-    
-    # Load the microphone array
-    array = args.array
-    if array is None: array = database_folder + '/array.xml'
-    array = beamlib.arrays.ArrayBase(array)
-
-    # Load the scanning grid
-    grid = args.grid
-    if grid is None: grid = database_folder + '/grid.xml'
-    grid = beamlib.grid.GridBase(grid)
-    
-    beamforming_args = dict(array=array,grid=grid,frequency=2000)
-    
-    # loop for several deconvolution techniques
-    for case_name in ('benchmarks','random'):
-        database = np.load(
-            f'{database_folder:}/' + database_format.format(case_name))
-        CSMs = np.load(
-            f'{database_folder:}/' + database_format.format(case_name + '_CSM'))
-
-        beamforming_maps = database[:,0,:,:]
-        source_maps = database[:,1,:,:]
-
-        # using the database tensors as is to eval the model only once
-        nn_input = torch.tensor(
-            beamforming_maps,dtype=torch.float32).unsqueeze(1)
-        nn_maps = model.net(nn_input)
-        nn_maps = nn_maps.detach().numpy()
-
-        number_cases = database.shape[0]
-
-        list_cases = deconvnetlib.tools.split_cases(
-            number_cases,number_workers,cumulative=True)
-        
-        print('\nEvaluating in parallel...')
-        print(f'number of cases: {number_cases:d}')
-        print(f'number of workers: {number_workers:d}')
-        print('cases distribution:')
-        for index_worker, cases in enumerate(list_cases):
-            print(f'\t{index_worker}: {cases}')
-        print('\n')
-
-        results_path = folders['results']
-        filename_format = \
-            f'{results_path:}/comparison_{case_name:}_' + r'{:06d}.png'
-
-        with multiprocessing.managers.SharedMemoryManager() as smm:
-            # sharing variables
-            shared_bf_maps = deconvnetlib.tools.SharedArr(smm, beamforming_maps)
-            shared_source_maps = deconvnetlib.tools.SharedArr(smm, source_maps)
-            shared_nn_maps = deconvnetlib.tools.SharedArr(smm, nn_maps)
-            shared_CSMs = deconvnetlib.tools.SharedArr(smm, CSMs)
-
-            fun = functools.partial(
-                compare_methods,
-                beamforming_args=beamforming_args,
-                shared_bf_maps=shared_bf_maps,
-                shared_source_maps=shared_source_maps,
-                shared_nn_maps=shared_nn_maps,
-                shared_CSMs=shared_CSMs,
-                filename_format=filename_format,
-                loss_function=model.loss,
-                )
-
-            with multiprocessing.Pool(processes=number_workers,) as pool:
-                results = pool.map(func=fun,iterable=list_cases,)
-        
-    print('\nDone\n')
 

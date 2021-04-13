@@ -19,6 +19,9 @@ if __name__ == '__main__':
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
     parser.add_argument('-database_format',default=None)
+    parser.add_argument('-array',default=None)
+    parser.add_argument('-grid',default=None)
+    parser.add_argument('-workers',default=10,type=int)
 
     args = parser.parse_args()
 
@@ -30,5 +33,12 @@ if __name__ == '__main__':
     tester = deconvnetlib.tester.Tester(
         args.parameters,args.experiment_folder,database_folder,database_format)
     
-    tester.test('benchmarks')
-    tester.test('random')
+    #tester.test('benchmarks')
+    #tester.test('random')
+    
+    workers = args.workers
+    array = args.array
+    grid = args.grid
+    
+    tester.compare('benchmarks',array=array,grid=grid,workers=5)
+    #tester.compare('random')

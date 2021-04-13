@@ -219,4 +219,4 @@ def fancy_scientific(string):
     values = string.split('e')
     base = float(values[0])
     exponent = int(values[1])
-    return f'${base:}' + r' \times 10^{' + f'{exponent:d}' + '}$'
+    return f'${base:.2f}' + r' \times 10^{' + f'{exponent:d}' + '}$'

@@ -217,6 +217,6 @@ def plot_evaluation(x,y,y_hat,filename):
 def fancy_scientific(string):
     """ Convert value in scientific notation to mathtext """
     values = string.split('e')
-    base = values[0]
-    exponent = values[1]
-    return f'${base:}' + r'~\times~' + f'{exponent:d}$'
+    base = float(values[0])
+    exponent = int(values[1])
+    return f'${base:}' + r' \times 10^{' + f'{exponent:d}' + '}$'

@@ -6,14 +6,9 @@ Testing script
 
 """
 
-import os
 import argparse
-import yaml
 
-import numpy as np
 import torch
-import pytorch_lightning as pl
-from pytorch_lightning.callbacks import ModelCheckpoint
 
 import deconvnetlib
 deconvnetlib.check_version()
@@ -73,7 +68,6 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
     for batch in data_loader:
         x, y = batch
         y_hat = model.net(x)
-        loss = model.loss(y_hat, y)
 
         # calculating the loss for every individual case
         losses = torch.zeros(x.shape[0])
@@ -98,7 +92,7 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
     
     ratios = count_estimation/count_target
     
-    print(f'\nDone\n')
+    print('\nDone\n')
 
     return losses, count_target, count_estimation, ratios
 

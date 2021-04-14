@@ -49,6 +49,20 @@ class Tester():
     def test(self,case_name):
         """ Compares and plots target and estimated source maps
         
+        Since it only considers the target/estimation pairs, array and grid
+        informations are not necessary
+        
+        ARGUMENTS
+        ----------
+        
+            case_name: string with the name of the case to be used as is
+                replaced in the `database_format` attribute
+        
+        RETURNS
+        ----------
+        
+            numpy array with the results
+        
         """
         
         filename = self.database_folder + '/' + self.database_format.format(case_name)
@@ -57,15 +71,18 @@ class Tester():
         
         losses, count_target, count_estimation, ratios = evaluate_model(
             self.model,filename,plot=True,filename_format=fig_fileformat)
+        results = (losses, count_target, count_estimation, ratios)
         
         deconvnetlib.tools.export_csv(
             result_file,
             names=('loss','target','output','ratio'),
-            data=(losses, count_target, count_estimation, ratios),
+            data=results,
             )
             
         with open(result_file,'r') as f:
             print(f.read() + '\n')
+        
+        return np.array(results)
     
     
     def compare(self,case_name,array=None,grid=None,
@@ -95,9 +112,12 @@ class Tester():
         RETURNS
         -------
         
-            #none#
+            results: numpy array with the comparison criteria for the cases
+                available on the database in shape [num_cases,4,4].
+                More details in `compare_methods`
         
         """
+        
         # load the microphone array and the scanning grid
         if array is None: array = self.database_folder + '/array.xml'
         if type(array) == str: array = beamlib.arrays.ArrayBase(array)
@@ -180,13 +200,15 @@ class Tester():
         
         for index_criterion in range(results.shape[-1]):
             result_file = \
-                f'{results_path:}/comparison_{case_name}_{criterion_names[index_criterion]:}_f{frequency:06d}Hz.csv'
+                f'{results_path:}/comparison_{case_name}_' + \
+                f'{criterion_names[index_criterion]:}_f{frequency:06d}Hz.csv'
             deconvnetlib.tools.export_csv(
                 result_file,
                 names=methods_names,
                 data=results[:,:,index_criterion].T,
             )
         
+        return results
         
         
 def evaluate_model(model,data,filename_format,name=None,plot=True,epsilon=1e-1):
@@ -198,13 +220,14 @@ def evaluate_model(model,data,filename_format,name=None,plot=True,epsilon=1e-1):
     ARGUMENTS
     ----------
 
-        model:
-            
+        model: instance of the neural netowrk model, loaded and on eval mode
             
         data: a numpy array with a set of inputs and outputs, format , or 
             a path to numpy file (*.npy) with the data.
 
-        filename_format
+        filename_format: string with the path for saving the images. It must
+            contain a field that will be replaced by a integer indicating the
+            case index.
 
         name: string with the name to be used when saving the files. Optional,
             default is `None`, considers either the filename if `data` is
@@ -283,25 +306,47 @@ def compare_methods(
     shared_bf_maps,shared_source_maps,
     shared_nn_maps,shared_CSMs,
     filename_format,
-    threshold=-15):
+    threshold=-15,plot=True):
     """ Comparing the NN model to classical deconvolution methods
     
     It produces images with the classical beamforming map, the DAMAS and
     CLEAN-SC maps and the NN output map. To call it, SharedArr instances of 
     database and NN results are necessary
     
+    This is a function prepared to be called on parallel using standard
+    library `multiprocessing`
+    
+    TODO: make the criteria modulable, as inputs
+    
     ARGUMENTS
     ----------
     
-        indexes,
-        methods:
-        loss_function:
-        grid:
+        indexes: list with the indexes of cases to be evaluated on the 
+            function call.
+            
+        methods: list with the to be compared. only the solve method is called,
+            using the default parameters
+        
+        loss_function: function used to calculate the loss
+        
+        grid: instance of the Grid, used to calculate the deconvolution with
+            the canonical methods.
+        
         shared_bf_maps, shared_source_maps, shared_nn_maps, shared_CSMs:
             instances of ShareArr containing the beamfoemfing maps,
             source maps, neural network results and cross-spectral-matrix,
             respectively, as numpy arrays where the fist axis is the number
             of cases
+        
+        filename_format: string with the path for saving the images. It must
+            contain a field that will be replaced by a integer indicating the
+            case index.
+        
+        threshold: level in dB used relative to the most energetic point
+            on map to distinguish a source. Optinal, default is -15 dB
+        
+        plot: boolean defining to plot the comparisons. Optional, default
+            is `True`.
     
     RETURNS:
     ----------
@@ -310,7 +355,6 @@ def compare_methods(
             Format [num_cases,len(methods)+1,4], CNN is always last
     
     """
-    
     
     colorbar_ticks = [-15,-10,-5,0]
     current_proc = multiprocessing.current_process()
@@ -334,16 +378,18 @@ def compare_methods(
         torch.tensor(est).unsqueeze(0), torch.tensor(target).unsqueeze(0) )
     
     num_cases = len(indexes)
+    num_methods = len(methods)+1 # add CNN
     
-    fig, axs = plt.subplots(
-        nrows=1,ncols=4,figsize=(17.5/2.54,4.5/2.4),
-        sharex=True,sharey=True,
-        constrained_layout=True
-        )
-
+    if plot:
+        fig, axs = plt.subplots(
+            nrows=1,ncols=num_methods,
+            figsize=((4*num_methods+1.5)/2.54,4.5/2.4),
+            sharex=True,sharey=True,
+            constrained_layout=True
+            )
     
     # 4 criteria (loss, c1, c2 and c3)
-    results = np.zeros((num_cases,len(methods)+1,4))
+    results = np.zeros((num_cases,num_methods,4))
     
     
     for counter, case_ind in enumerate(indexes):
@@ -352,19 +398,16 @@ def compare_methods(
         source_map_list = source_map.reshape((grid_points,1))
         nn_map = nn_maps[case_ind,0,:,:]
         CSM = CSMs[case_ind]
-
         
         # selecting the sources location based on the map and the grid
         list_positions = np.arange(np.size(source_map_list))
         list_positions = np.expand_dims(list_positions,-1)
-
+        
         sources_index = list_positions[source_map_list > 0]
         sources = np.array(
             [grid.coordinates[s,:] for s in sources_index])
-
+        
         ###
-        # CNN model results is done first but plotted on last axis
-        ax = axs[-1]
         
         # normalizing the NN ap so the comparison is compatible to others
         nn_map_norm = nn_map/np.max(nn_map)
@@ -382,38 +425,39 @@ def compare_methods(
             nn_loss, sources_ratio, avg_distance, avg_level_deviation
             ]
         
-        loss_string = deconvnetlib.visualize.fancy_scientific(f'{nn_loss:.2e}')
-        ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
+        # CNN model results is done first but plotted on last axis
+        if plot:
+            ax = axs[-1]
+            loss_string = deconvnetlib.visualize.fancy_scientific(
+                f'{nn_loss:.2e}')
+            ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
         
-        if counter == 0:
-            
-            _, _, image_CNN = beamlib.visualize.surface.plot_grid(
-                grid.x,grid.y,nn_map_level,ax=ax)
-            cbar = beamlib.visualize.surface.add_colorbar(
-                fig, image_CNN,
-                label=r'$\Delta$ source power, dB',
-                ax=ax, shrink=0.6, fraction=0.025, aspect=30)
-            cbar.ax.yaxis.set_tick_params(pad=1)
-            cbar.set_ticks(colorbar_ticks)
-            cbar.ax.tick_params(length=2.0,width=0.5)
-            
-            # defining the colomap/colorbar limits
-            image_CNN.set_clim([threshold,0])
-            sources_CNN = ax.plot(
-                sources[:,0],sources[:,1],'xg',
-                linewidth=0.5,markersize=2.5)[0]
-            ax.set_title('CNN', size=8)
-            ax.set_xticks([]), ax.set_yticks([])
-
-            # list to store the classical deconvolution methods images
-            # and sources plots
-            image_convs, sources_convs = [], []
-        else:
-            image_CNN.set_data(beamlib.imaging.calculate_level(nn_map))
-            sources_CNN.set_data(sources[:,0],sources[:,1])
-            
-        
-        
+            if counter == 0:
+                
+                _, _, image_CNN = beamlib.visualize.surface.plot_grid(
+                    grid.x,grid.y,nn_map_level,ax=ax)
+                cbar = beamlib.visualize.surface.add_colorbar(
+                    fig, image_CNN,
+                    label=r'$\Delta$ source power, dB',
+                    ax=ax, shrink=0.6, fraction=0.025, aspect=30)
+                cbar.ax.yaxis.set_tick_params(pad=1)
+                cbar.set_ticks(colorbar_ticks)
+                cbar.ax.tick_params(length=2.0,width=0.5)
+                
+                # defining the colomap/colorbar limits
+                image_CNN.set_clim([threshold,0])
+                sources_CNN = ax.plot(
+                    sources[:,0],sources[:,1],'xg',
+                    linewidth=0.5,markersize=2.5)[0]
+                ax.set_title('CNN', size=8)
+                ax.set_xticks([]), ax.set_yticks([])
+    
+                # list to store the classical deconvolution methods images
+                # and sources plots
+                image_convs, sources_convs = [], []
+            else:
+                image_CNN.set_data(beamlib.imaging.calculate_level(nn_map))
+                sources_CNN.set_data(sources[:,0],sources[:,1])
         
         ###
         
@@ -439,60 +483,80 @@ def compare_methods(
                 method_loss, sources_ratio, avg_distance, avg_level_deviation
             ]
             
-            
-            loss_string = deconvnetlib.visualize.fancy_scientific(
-                f'{method_loss:.2e}')
-            ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
-        
-            # plotting the result
-            if counter == 0:
-                _, _, mappable = beamlib.visualize.surface.plot_grid(
-                    grid.x,grid.y,method.level,ax=ax)
-                image_convs.append(mappable)
-                # plotting the sources positions
-                sources_convs.append(
-                    ax.plot(
-                        sources[:,0],sources[:,1],'xg',
-                        linewidth=0.5,markersize=2.5)[0]
-                )
-                # defining the colomap/colorbar limits
-                mappable.set_clim([threshold,0])
+            if plot:
+                loss_string = deconvnetlib.visualize.fancy_scientific(
+                    f'{method_loss:.2e}')
+                ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
                 
-                ax.set_title(method.name, size=8)
-                ax.set_xticks([]), ax.set_yticks([])
-            else:
-                image_convs[method_ind].set_data(
-                    method.level.reshape(scan_grid_n,scan_grid_n))
-                sources_convs[method_ind].set_data(
-                    sources[:,0],sources[:,1])
+                # plotting the result
+                if counter == 0:
+                    _, _, mappable = beamlib.visualize.surface.plot_grid(
+                        grid.x,grid.y,method.level,ax=ax)
+                    image_convs.append(mappable)
+                    # plotting the sources positions
+                    sources_convs.append(
+                        ax.plot(
+                            sources[:,0],sources[:,1],'xg',
+                            linewidth=0.5,markersize=2.5)[0]
+                    )
+                    # defining the colomap/colorbar limits
+                    mappable.set_clim([threshold,0])
+                    
+                    ax.set_title(method.name, size=8)
+                    ax.set_xticks([]), ax.set_yticks([])
+                else:
+                    image_convs[method_ind].set_data(
+                        method.level.reshape(scan_grid_n,scan_grid_n))
+                    sources_convs[method_ind].set_data(
+                        sources[:,0],sources[:,1])
             
             method_ind += 1
-
-        figure_filename = filename_format.format(case_ind)
-
-        print(f'{current_proc._identity[0]} - {figure_filename}')
-        fig.savefig(figure_filename, dpi=400, transparent=True)
-
+        
+        if plot:
+            figure_filename = filename_format.format(case_ind)
+            
+            print(f'{current_proc._identity[0]} - {figure_filename}')
+            fig.savefig(figure_filename, dpi=400, transparent=True)
+    
+    print('\nDone\n')
+    
     return results
 
 
 def calculate_criteria(ref_map,deconv_map,X,Y,threshold=-15):
-    """ Calculate 3 criterion for quantifying the similarity of fields
+    """ Evaluate criterion for quantifying the similarity of deconvoluted maps
     
-    ARGUEMNTS
+    The criteria are the ratio of sources (estimated/actual), the average
+    distance between the estimated and actual sources, and the average level
+    deviation between the estimated and actual sources. For the later 2 
+    criteria, algoritm finds the closer source. It can be that multiple
+    deconvoluted sources are compared to the same reference source.
+    
+    ARGUMENTS
     ----------
     
-        ref_map:
-        deconv_map:
-        X,Y:
-        threshold: Optional, defualt is -15 dB
+        ref_map: sources map in Pa²
+        
+        deconv_map: deconvoluted map in Pa²
+        
+        X,Y: 1D arrays indicating the coordinates of the points. Used to
+            calculate the distance criteria. Use indexes for having the result 
+            in number of mesh points.
+        
+        threshold: level in dB used relative to the most energetic point
+            on map to distinguish a source. Optinal, default is -15 dB
     
     RETURNS
     ---------
     
-        sources_ratio:
-        avg_distance:
-        avg_level_deviation:
+        sources_ratio: number of sources in the deconvoluted map divided by
+            the number of sources in the reference map
+            
+        avg_distance: average distance between the sources in the deconvoluted
+            map and the number of sources in the reference map
+            
+        avg_level_deviation: average level deviation between the sources in
+            the deconvoluted map and the sources in the reference map
     
     """
     
@@ -541,7 +605,6 @@ def get_sources(field,threshold):
 
 def map_sources(ref_sources,deconv_sources,X,Y):
     """ Associating the deconvoluted sources with the simulated sources """
-    
     n_ref, n_deconv = len(ref_sources), len(deconv_sources)
     
     # limiting to only the number of sources or of located sources

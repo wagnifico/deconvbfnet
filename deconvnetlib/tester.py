@@ -332,7 +332,7 @@ def compare_methods(
     methods,loss_function,grid,
     shared_source_maps,shared_nn_maps,shared_CSMs,
     filename_format,
-    threshold=-15,plot=True):
+    threshold=-15,plot=True,footer='full'):
     """ Comparing the NN model to classical deconvolution methods
     
     It produces images with the classical beamforming map, the DAMAS and
@@ -342,7 +342,9 @@ def compare_methods(
     This is a function prepared to be called on parallel using standard
     library `multiprocessing`
     
-    TODO: make the criteria modulable, as inputs
+    TODO: 
+    - make the criteria modulable, as inputs
+    - put footer table in a function
     
     ARGUMENTS
     ----------
@@ -372,6 +374,12 @@ def compare_methods(
         
         plot: boolean defining to plot the comparisons. Optional, default
             is `True`.
+        
+        footer: string indicating the type of footer to be added at the 
+            bottom of every map. Options (default is `full`):
+               - 'empty': no footer
+               - 'loss': only MSE loss is added
+               - 'full': table with loss + 3 criteria
     
     RETURNS:
     ----------
@@ -381,7 +389,7 @@ def compare_methods(
     
     """
     
-    colorbar_ticks = [-15,-10,-5,0]
+    colorbar_ticks = np.linspace(threshold,0,4)
     current_proc = multiprocessing.current_process()
     
     #beamforming_maps = shared_bf_maps.read() # recalculating the beamforming map
@@ -406,17 +414,24 @@ def compare_methods(
     num_methods = len(methods)+1 # add CNN
     
     if plot:
+        ref_height = 4.5/2.54
+        if footer == 'full': ref_height += 0.5/2.54
         fig, axs = plt.subplots(
             nrows=1,ncols=num_methods,
-            figsize=((4*num_methods+1.5)/2.54,4.5/2.54),
+            figsize=((4*num_methods+1.5)/2.54,ref_height),
             sharex=True,sharey=True,
             constrained_layout=True
             )
     
-    # 4 criteria (loss, c1, c2 and c3)
+        # 4 criteria (loss, c1, c2 and c3)
+        criteria_names = ('MSE','$c_R$','$c_D/\Delta x$','$c_L$, dB')
+    
     results = np.zeros((num_cases,num_methods,4))
     
     for counter, case_ind in enumerate(indexes):
+        
+        first_plot = counter == 0
+        
         source_map = source_maps[case_ind,:,:]
         source_map_list = source_map.reshape((grid_points,1))
         nn_map = nn_maps[case_ind,0,:,:]
@@ -448,15 +463,46 @@ def compare_methods(
             nn_loss, sources_ratio, avg_distance, avg_level_deviation
             ]
         
+        
+        
+        if first_plot and plot and footer == 'full':
+            # due to a bug in automativ fontsize, creating all tables once
+            # and with a reference text so it remains uniform for all maps
+            footer_tables = []
+            base_cells_text = [[r'$10 \times 10^{-9}$','000.00','00.00','00.00']]
+            for ax in axs:
+                footer_tables.append(
+                    ax.table(
+                        cellText=base_cells_text,
+                        colWidths=[0.35,0.25,0.2,0.2],
+                        rowLabels=[''],
+                        colLabels=criteria_names,
+                        loc='bottom',
+                        cellLoc='center',edges='horizontal',
+                        fontsize=10,
+                        in_layout=False,
+                        )
+                    )
+                footer_cells = footer_tables[-1].get_children()
+                # forcing fontsize
+                for cell in footer_cells:
+                    cell.PAD = 0.01
+                    cell.set_fontsize(10)
+        
         # CNN model results is done first but plotted on last axis
         if plot:
             ax = axs[-1]
             loss_string = deconvnetlib.visualize.fancy_scientific(
                 f'{nn_loss:.2e}')
-            ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
+            cells_text = [
+                [loss_string,
+                     *[f'{val:.2f}' for val in 
+                      (sources_ratio, avg_distance, avg_level_deviation)
+                      ]
+                ]
+            ]
         
-            if counter == 0:
-                
+            if first_plot:
                 _, _, image_CNN = beamlib.visualize.surface.plot_grid(
                     grid.x,grid.y,nn_map_level,ax=ax)
                 cbar = beamlib.visualize.surface.add_colorbar(
@@ -472,15 +518,25 @@ def compare_methods(
                 sources_CNN = ax.plot(
                     sources[:,0],sources[:,1],'xg',
                     linewidth=0.5,markersize=2.5)[0]
-                ax.set_title('CNN', size=8)
+                ax.set_title('CNN', size=8, pad=0.75)
                 ax.set_xticks([]), ax.set_yticks([])
     
                 # list to store the classical deconvolution methods images
                 # and sources plots
                 image_convs, sources_convs = [], []
+                
             else:
                 image_CNN.set_data(beamlib.imaging.calculate_level(nn_map))
                 sources_CNN.set_data(sources[:,0],sources[:,1])
+                
+                
+            # updating the footer
+            if footer == 'loss':
+                ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
+            elif footer == 'full':
+                footer_cells = footer_tables[-1].get_children()
+                for cell, txt in zip(footer_cells[:4],cells_text[0]):
+                    cell.get_text().set_text(txt)
         
         ###
         
@@ -507,12 +563,19 @@ def compare_methods(
             ]
             
             if plot:
+                
                 loss_string = deconvnetlib.visualize.fancy_scientific(
-                    f'{method_loss:.2e}')
-                ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
+                        f'{method_loss:.2e}')
+                cells_text = [
+                    [loss_string,
+                         *[f'{val:.2f}' for val in 
+                          (sources_ratio, avg_distance, avg_level_deviation)
+                          ]
+                    ]
+                ]
                 
                 # plotting the result
-                if counter == 0:
+                if first_plot:
                     _, _, mappable = beamlib.visualize.surface.plot_grid(
                         grid.x,grid.y,method.level,ax=ax)
                     image_convs.append(mappable)
@@ -525,14 +588,23 @@ def compare_methods(
                     # defining the colomap/colorbar limits
                     mappable.set_clim([threshold,0])
                     
-                    ax.set_title(method.name, size=8)
+                    ax.set_title(method.name, size=8, pad=0.75)
                     ax.set_xticks([]), ax.set_yticks([])
                 else:
                     image_convs[method_ind].set_data(
                         method.level.reshape(scan_grid_n,scan_grid_n))
                     sources_convs[method_ind].set_data(
                         sources[:,0],sources[:,1])
-            
+                    
+                # updating the footer
+                if footer == 'loss':
+                    ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
+                elif footer == 'full':
+                    for footer_table in footer_tables[:-1]:
+                        footer_cells = footer_table.get_children()
+                        for cell, txt in zip(footer_cells[:4],cells_text[0]):
+                            cell.get_text().set_text(txt)
+                                
             method_ind += 1
         
         if plot:

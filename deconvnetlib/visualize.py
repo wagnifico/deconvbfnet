@@ -220,3 +220,7 @@ def fancy_scientific(string):
     base = float(values[0])
     exponent = int(values[1])
     return f'${base:.2f}' + r' \times 10^{' + f'{exponent:d}' + '}$'
+
+
+if __name__ == '__main__':
+    pass

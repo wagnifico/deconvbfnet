@@ -170,7 +170,6 @@ class Tester():
 
         with multiprocessing.managers.SharedMemoryManager() as smm:
             # sharing variables
-            shared_bf_maps = deconvnetlib.tools.SharedArr(smm, beamforming_maps)
             shared_source_maps = deconvnetlib.tools.SharedArr(smm, source_maps)
             shared_nn_maps = deconvnetlib.tools.SharedArr(smm, nn_maps)
             shared_CSMs = deconvnetlib.tools.SharedArr(smm, CSMs)
@@ -179,7 +178,6 @@ class Tester():
                 compare_methods,
                 methods=methods,
                 grid=grid,
-                shared_bf_maps=shared_bf_maps,
                 shared_source_maps=shared_source_maps,
                 shared_nn_maps=shared_nn_maps,
                 shared_CSMs=shared_CSMs,
@@ -303,8 +301,7 @@ def evaluate_model(model,data,filename_format,name=None,plot=True,epsilon=1e-1):
 def compare_methods(
     indexes,
     methods,loss_function,grid,
-    shared_bf_maps,shared_source_maps,
-    shared_nn_maps,shared_CSMs,
+    shared_source_maps,shared_nn_maps,shared_CSMs,
     filename_format,
     threshold=-15,plot=True):
     """ Comparing the NN model to classical deconvolution methods
@@ -332,11 +329,10 @@ def compare_methods(
         grid: instance of the Grid, used to calculate the deconvolution with
             the canonical methods.
         
-        shared_bf_maps, shared_source_maps, shared_nn_maps, shared_CSMs:
-            instances of ShareArr containing the beamfoemfing maps,
-            source maps, neural network results and cross-spectral-matrix,
-            respectively, as numpy arrays where the fist axis is the number
-            of cases
+        shared_source_maps, shared_nn_maps, shared_CSMs:
+            instances of ShareArr containing the source maps, neural network
+            results and cross-spectral-matrix, respectively, as numpy arrays
+            where the fist axis is the number of cases
         
         filename_format: string with the path for saving the images. It must
             contain a field that will be replaced by a integer indicating the
@@ -391,9 +387,7 @@ def compare_methods(
     # 4 criteria (loss, c1, c2 and c3)
     results = np.zeros((num_cases,num_methods,4))
     
-    
     for counter, case_ind in enumerate(indexes):
-
         source_map = source_maps[case_ind,:,:]
         source_map_list = source_map.reshape((grid_points,1))
         nn_map = nn_maps[case_ind,0,:,:]

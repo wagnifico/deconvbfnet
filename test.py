@@ -33,12 +33,12 @@ if __name__ == '__main__':
     tester = deconvnetlib.tester.Tester(
         args.parameters,args.experiment_folder,database_folder,database_format)
     
-    #tester.test('benchmarks')
-    #tester.test('random')
+    tester.test('benchmarks')
+    tester.test('random')
     
     workers = args.workers
     array = args.array
     grid = args.grid
     
     tester.compare('benchmarks',array=array,grid=grid,workers=5)
-    #tester.compare('random')
+    tester.compare('random',array=array,grid=grid,workers=5)

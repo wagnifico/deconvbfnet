@@ -140,3 +140,51 @@ def split_cases(number_cases,number_workers,cumulative=False):
         cases_list = cases_indexes
 
     return cases_list
+
+
+def export_csv(filename,names,data):
+    """ Export 2D array or list of arrays to a CSV file
+    
+    First row is the header containing the name of the columns. First
+    column is the row number.
+    
+    ARGUMENTS
+    ----------
+    
+        filename: path of the folder to be generated
+        
+        names: column names
+        
+        data: 2D array of list of arrays or lists with the data to be saved.
+            If different datatpyes, adapt the column width and the format
+    
+    RETURNS
+    ----------
+    
+        ##none##
+        
+    """
+    
+    def types_dict(d):
+        # select type of data
+        try:# for torch only
+            if d.is_floating_point():  size, fmt = 12, '12.4e'
+            else: size, fmt = 8, '8d'
+        except(AttributeError): # if not torch
+            if isinstance(d,(float,np.float_)): size, fmt = 12, '12.4e'
+            elif isinstance(d,(int,np.int_)): size, fmt = 8, '8d'
+            else: raise ValueError(f'Data format {type(d)} unknonw')
+        return size, fmt
+    
+    formats = [types_dict(d[0]) for d in data]
+       
+    header_format = ['{:>' + str(fmt[0])  + '},' for fmt in formats]
+    header_format = '{:>8},'+''.join(header_format)[:-1]
+    
+    data_format = ['{:' + fmt[1]  + '},' for fmt in formats]
+    data_format = '{:8d},' + ''.join(data_format)[:-1]
+    
+    with open(filename,'w') as f:
+        f.write(header_format.format('#',*names) + '\n')
+        for ind, data_row in enumerate( zip(*data) ):
+            f.write(data_format.format(ind,*data_row) + '\n')

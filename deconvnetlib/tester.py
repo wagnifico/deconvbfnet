@@ -2,14 +2,15 @@
 # -*- coding: utf-8 -*-
 """
 
-Script for comparing model with classical deconvolution methods
+Classes and cunftion for evaluating the NN model and to compare it with
+classical deconvolution methods.
+
 It uses Beamlib implementations of the deconvolution methods
 
 """
 
 import os
 import sys
-import argparse
 import functools
 import multiprocessing
 import multiprocessing.managers
@@ -18,9 +19,13 @@ import numpy as np
 import torch
 import matplotlib.pyplot as plt
 
-sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
-import beamlib
-beamlib.check_version()
+try:
+    sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
+    import beamlib
+    beamlib.check_version()
+except(KeyError):
+    print('Beamlib not found, some features will not work')
+    
 import deconvnetlib
 
 
@@ -29,10 +34,6 @@ class Tester():
     def __init__(self,parameters,experiment_folder=None,
              database_folder=None,database_format=None):
         
-        # doing calculation in GPU if available
-        gpus = 0
-        if torch.cuda.is_available(): gpus += 1
-    
         if database_folder is None: database_folder = './database/'
         if database_format is None: database_format = '{:}.npy'
         
@@ -44,34 +45,48 @@ class Tester():
         self.database_format = database_format
         self.experiment_folder = self.folders['exp']
     
-
-        
+    
     def test(self,case_name):
+        """ Compares and plots target and estimated source maps
         
-        filename = f'{self.database_folder:}/' + self.database_format.format(case_name)
+        """
+        
+        filename = self.database_folder + '/' + self.database_format.format(case_name)
+        fig_fileformat = self.folders['figs'] + f'/test_{case_name}' + '_{:06d}'
+        result_file = self.folders['results'] + f'/test.{case_name}.csv'
+        
         losses, count_target, count_estimation, ratios = evaluate_model(
-            self.model,filename,plot=True)
-
-        result_file = f'{self.experiment_folder}/test.{case_name}.csv'
-        with open(result_file,'w') as f:
-            f.write('{:>5},{:>12},{:>8},{:>8},{:>8}\n'.format(
-                '#','loss','target','output','ratio')
-            )
-            for ind, (loss, tar, est, ratio) in enumerate(
-                zip(losses, count_target, count_estimation, ratios)
-            ):
-                f.write(
-                    f'{ind:05d},{loss:12.4e},{int(tar):8d},'
-                    f'{int(est):8d},{ratio:8.2f}\n'
-                    )
+            self.model,filename,plot=True,filename_format=fig_fileformat)
         
+        deconvnetlib.tools.export_csv(
+            result_file,
+            names=('loss','target','output','ratio'),
+            data=(losses, count_target, count_estimation, ratios),
+            )
+            
         with open(result_file,'r') as f:
             print(f.read() + '\n')
-        
-        
+    
+    
     def compare(self,case_name,array=None,grid=None,
                 frequency=2000,workers=10):
+        """ Compares and plots maps obtained by deconvolutionm methods and NN
         
+
+        ARGUMENTS
+        ----------
+        
+            case_name: 
+            array: 
+            grid:
+            frequency:
+            workers:  
+        
+        RETURNS
+        -------
+            #none#
+        
+        """
         # load the microphone array and the scanning grid
         if array is None: array = self.database_folder + '/array.xml'
         array = beamlib.arrays.ArrayBase(array)
@@ -84,8 +99,7 @@ class Tester():
             beamlib.imaging.DAMAS(**beamforming_args),
             beamlib.imaging.CLEAN_SC(**beamforming_args)
         ]
-                
-                
+        
         database = np.load(
             f'{self.database_folder:}/' +
             self.database_format.format(case_name))
@@ -116,8 +130,10 @@ class Tester():
         print('\n')
 
         results_path = self.folders['results']
+        figures_path = self.folders['figs']
+        
         filename_format = \
-            f'{results_path:}/comparison_{case_name:}_f{frequency:06d}Hz_' + \
+            f'{figures_path:}/comparison_{case_name:}_f{frequency:06d}Hz_' + \
             r'{:06d}.png'
 
         with multiprocessing.managers.SharedMemoryManager() as smm:
@@ -142,9 +158,26 @@ class Tester():
             with multiprocessing.Pool(processes=workers,) as pool:
                 results = pool.map(func=fun,iterable=list_cases,)
                     
+        # merging and exporting the results to a csv file
+        results = np.concatenate(results,axis=0)
+        
+        methods_names = [m.name for m in methods]
+        methods_names.append('CNN')
+        criterion_names = (
+            'Loss','SourcesRatio','AvgDistance','AvgLevelDeviation')
+        
+        for index_criterion in range(results.shape[-1]):
+            result_file = \
+                f'{results_path:}/comparison_{case_name}_{criterion_names[index_criterion]:}_f{frequency:06d}Hz.csv'
+            deconvnetlib.tools.export_csv(
+                result_file,
+                names=methods_names,
+                data=results[:,:,index_criterion].T,
+            )
         
         
-def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
+        
+def evaluate_model(model,data,filename_format,name=None,plot=True,epsilon=1e-1):
     """ Evaluating the model for a given database
     
     Grid and array are not necessary since it only accounts for the
@@ -153,8 +186,13 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
     ARGUMENTS
     ----------
 
+        model:
+            
+            
         data: a numpy array with a set of inputs and outputs, format , or 
             a path to numpy file (*.npy) with the data.
+
+        filename_format
 
         name: string with the name to be used when saving the files. Optional,
             default is `None`, considers either the filename if `data` is
@@ -192,8 +230,6 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
             name = 'test'
     print(f'\nEvaluating: {name:} ...\n')
     
-    result_file_format = 'result_' + name + '_{:06d}'
-
     # considering big batch such as to get all cases
     data_loader = torch.utils.data.DataLoader(
         data_set,num_workers=4,batch_size=500)
@@ -220,8 +256,7 @@ def evaluate_model(model,data,name=None,plot=True,epsilon=1e-1):
         # map (input) and deconvoluted map (output)
         if plot:
             fig, ax = deconvnetlib.visualize.plot_evaluation(
-                x, y, y_hat,
-                filename=model.hparams["results_folder"]+'/'+result_file_format)
+                x, y, y_hat, filename=filename_format)
     
     ratios = count_estimation/count_target
     
@@ -235,18 +270,36 @@ def compare_methods(
     methods,loss_function,grid,
     shared_bf_maps,shared_source_maps,
     shared_nn_maps,shared_CSMs,
-    filename_format):
+    filename_format,
+    threshold=-15):
     """ Comparing the NN model to classical deconvolution methods
     
     It produces images with the classical beamforming map, the DAMAS and
     CLEAN-SC maps and the NN output map. To call it, SharedArr instances of 
     database and NN results are necessary
     
+    ARGUMENTS
+    ----------
     
-
+        indexes,
+        methods:
+        loss_function:
+        grid:
+        shared_bf_maps, shared_source_maps, shared_nn_maps, shared_CSMs:
+            instances of ShareArr containing the beamfoemfing maps,
+            source maps, neural network results and cross-spectral-matrix,
+            respectively, as numpy arrays where the fist axis is the number
+            of cases
+    
+    RETURNS:
+    ----------
+    
+        results: numpy array with the for each case 
+            Format [num_cases,len(methods)+1,4], CNN is always last
+    
     """
-
-    threshold = -15
+    
+    
     colorbar_ticks = [-15,-10,-5,0]
     current_proc = multiprocessing.current_process()
     
@@ -258,9 +311,17 @@ def compare_methods(
     scan_grid_n = source_maps.shape[-1]
     grid_points = scan_grid_n*scan_grid_n
     
+    # create a grid of indexes so the distance criteria is relative to the
+    # number of cells
+    vector_n = np.arange(scan_grid_n,dtype=float)
+    grid_cols, grid_rows = np.meshgrid(vector_n,vector_n)
+    grid_cols = grid_cols.reshape(grid_points)
+    grid_rows = grid_rows.reshape(grid_points)
+    
     calc_loss = lambda est, target: loss_function(
         torch.tensor(est).unsqueeze(0), torch.tensor(target).unsqueeze(0) )
     
+    num_cases = len(indexes)
     
     fig, axs = plt.subplots(
         nrows=1,ncols=4,figsize=(17.5/2.54,4.5/2.4),
@@ -268,8 +329,12 @@ def compare_methods(
         constrained_layout=True
         )
 
-    counter = 0
-    for case_ind in indexes:
+    
+    # 4 criteria (loss, c1, c2 and c3)
+    results = np.zeros((num_cases,len(methods)+1,4))
+    
+    
+    for counter, case_ind in enumerate(indexes):
 
         source_map = source_maps[case_ind,:,:]
         source_map_list = source_map.reshape((grid_points,1))
@@ -285,15 +350,31 @@ def compare_methods(
         sources = np.array(
             [grid.coordinates[s,:] for s in sources_index])
 
+        ###
+        # CNN model results is done first but plotted on last axis
         ax = axs[-1]
+        
         # normalizing the NN ap so the comparison is compatible to others
-        nn_loss = calc_loss(nn_map/np.max(nn_map),source_map)
+        nn_map_norm = nn_map/np.max(nn_map)
+        # convert to dB
+        nn_map_level = beamlib.imaging.calculate_level(nn_map)
+        
+        nn_loss = calc_loss(nn_map_norm,source_map)
+        sources_ratio, avg_distance, avg_level_deviation = \
+            calculate_criteria(
+                source_map,nn_map,
+                grid_cols,grid_rows,
+                threshold=threshold
+                )
+        results[counter,-1,:] = [
+            nn_loss, sources_ratio, avg_distance, avg_level_deviation
+            ]
+        
         loss_string = deconvnetlib.visualize.fancy_scientific(f'{nn_loss:.2e}')
         ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
         
         if counter == 0:
-            # convert to dB
-            nn_map_level = beamlib.imaging.calculate_level(nn_map)
+            
             _, _, image_CNN = beamlib.visualize.surface.plot_grid(
                 grid.x,grid.y,nn_map_level,ax=ax)
             cbar = beamlib.visualize.surface.add_colorbar(
@@ -318,7 +399,12 @@ def compare_methods(
         else:
             image_CNN.set_data(beamlib.imaging.calculate_level(nn_map))
             sources_CNN.set_data(sources[:,0],sources[:,1])
-
+            
+        
+        
+        
+        ###
+        
         method_ind = 0
         for method, ax in zip(methods,axs[:-1]):
             
@@ -328,8 +414,22 @@ def compare_methods(
             # calculating the loss
             method_map = method.A/np.max(method.A)
             method_map = np.abs(method_map.reshape((scan_grid_n,scan_grid_n)))
+            
             method_loss = calc_loss(method_map,source_map)
-            loss_string = deconvnetlib.visualize.fancy_scientific(f'{method_loss:.2e}')
+            
+            sources_ratio, avg_distance, avg_level_deviation = \
+                calculate_criteria(
+                    source_map,method_map,
+                    grid_cols,grid_rows,
+                    threshold=threshold
+                    )
+            results[counter,method_ind,:] = [
+                method_loss, sources_ratio, avg_distance, avg_level_deviation
+            ]
+            
+            
+            loss_string = deconvnetlib.visualize.fancy_scientific(
+                f'{method_loss:.2e}')
             ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
         
             # plotting the result
@@ -337,14 +437,12 @@ def compare_methods(
                 _, _, mappable = beamlib.visualize.surface.plot_grid(
                     grid.x,grid.y,method.level,ax=ax)
                 image_convs.append(mappable)
-
                 # plotting the sources positions
                 sources_convs.append(
                     ax.plot(
                         sources[:,0],sources[:,1],'xg',
                         linewidth=0.5,markersize=2.5)[0]
                 )
-
                 # defining the colomap/colorbar limits
                 mappable.set_clim([threshold,0])
                 
@@ -355,14 +453,100 @@ def compare_methods(
                     method.level.reshape(scan_grid_n,scan_grid_n))
                 sources_convs[method_ind].set_data(
                     sources[:,0],sources[:,1])
-                method_ind += 1
+            
+            method_ind += 1
 
         figure_filename = filename_format.format(case_ind)
 
         print(f'{current_proc._identity[0]} - {figure_filename}')
         fig.savefig(figure_filename, dpi=400, transparent=True)
 
-        counter += 1
+    return results
 
 
+def calculate_criteria(ref_map,deconv_map,X,Y,threshold=-15):
+    """ Calculate 3 criterion for quantifying the similarity of fields
+    
+    ARGUEMNTS
+    ----------
+    
+        ref_map:
+        deconv_map:
+        X,Y:
+        threshold: Optional, defualt is -15 dB
+    
+    RETURNS
+    ---------
+    
+        sources_ratio:
+        avg_distance:
+        avg_level_deviation:
+    
+    """
+    
+    ref_sources_ind, ref_sources_level, ref_sources_mask = get_sources(
+        beamlib.imaging.calculate_level(ref_map),threshold)
+    
+    deconv_sources_ind, deconv_sources_level, deconv_sources_mask = get_sources(
+        beamlib.imaging.calculate_level(deconv_map),threshold)
+    
+    # criterion 1 - number of sources
+    ref_n_sources = len(ref_sources_ind)
+    deconv_n_sources = len(deconv_sources_ind)
+    
+    sources_ratio = deconv_n_sources/ref_n_sources
+    # criterion 2 - position of sources
+    source_mapping, distances = map_sources(
+        ref_sources_ind,deconv_sources_ind,X,Y)
+    
+    avg_distance = np.sum(distances)/len(ref_sources_ind)
+    
+    # criterion 3 - sources amplitude
+    # the difficulty is that one source can be split in two! in this case,
+    # considering both of them!
+    n_to_compare = np.min([len(n) for n in (ref_sources_ind,deconv_sources_ind)])
+    ref_amplitudes = ref_sources_level[:n_to_compare]
+    dev_amplitudes = deconv_sources_level[:n_to_compare]
+    
+    delta_amplitudes = ref_amplitudes - dev_amplitudes
+    avg_level_deviation = np.sum(delta_amplitudes)/len(ref_sources_ind)
+    
+    return sources_ratio, avg_distance, avg_level_deviation
+
+
+def get_sources(field,threshold):
+    """ Return amplitude and coordinates of points over a threshold """
+    mask = np.zeros(field.shape,dtype=bool)
+    indexes = np.arange(0,field.size).reshape(field.shape)
+    mask[ field >= threshold] = True
+    sources_indexes = indexes[mask]
+    sources_values = field[mask]
+    # sorting by level (highest to lowest)
+    ind_sort = np.flip(np.argsort(sources_values))
+    
+    return sources_indexes[ind_sort], sources_values[ind_sort], mask
+
+
+def map_sources(ref_sources,deconv_sources,X,Y):
+    """ Associating the deconvoluted sources with the simulated sources """
+    
+    n_ref, n_deconv = len(ref_sources), len(deconv_sources)
+    
+    # limiting to only the number of sources or of located sources
+    # (the minimun value)
+    n_to_compare = np.min((n_ref,n_deconv))
+    
+    distances_matrix = np.zeros((n_ref,n_to_compare))
+    for ind_dev, sol_index in enumerate(deconv_sources[:n_to_compare]):
+        for ind_ref, ref_index in enumerate(ref_sources):
+            distances_matrix[ind_ref,ind_dev] = np.sqrt(
+                    np.sum(
+                        [(coords[sol_index] - coords[ref_index])**2
+                            for coords in (X, Y)]
+                        )
+                )
+    source_mapping = np.argmin(distances_matrix[:n_to_compare,:],axis=1)
+    distances = np.min(distances_matrix,axis=1)
+    
+    return source_mapping, distances
 

@@ -80,7 +80,7 @@ class TwinSources(BenchmarksBase):
     def __init__(self,):
         self.name = 'TwinSources'
     
-    def calc(self,grid,z=0.0,distance=2):
+    def generate(self,grid,z=0.0,distance=2):
         center_index = [grid.x.size // 2, grid.y.size // 2]
         self.coordinates, self.amplitudes = [], []
         for delta_x in range(1,grid.x.size - center_index[0] - distance):

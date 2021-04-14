@@ -168,10 +168,10 @@ def export_csv(filename,names,data):
     def types_dict(d):
         # select type of data
         try:# for torch only
-            if d.is_floating_point():  size, fmt = 12, '12.4e'
+            if d.is_floating_point():  size, fmt = 15, '15.6e'
             else: size, fmt = 8, '8d'
         except(AttributeError): # if not torch
-            if isinstance(d,(float,np.float_)): size, fmt = 12, '12.4e'
+            if isinstance(d,(float,np.float_)): size, fmt = 15, '15.6e'
             elif isinstance(d,(int,np.int_)): size, fmt = 8, '8d'
             else: raise ValueError(f'Data format {type(d)} unknonw')
         return size, fmt

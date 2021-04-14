@@ -46,6 +46,7 @@ class SingleSource(BenchmarksBase):
                 ])
             )
             self.amplitudes.append([1.0])
+            
         return [self.coordinates,self.amplitudes]
     
     
@@ -70,8 +71,8 @@ class TwoSources(BenchmarksBase):
                 ])
             )
             self.amplitudes.append([1.0,1.0])
-        
-        return [coordinates,amplitudes]
+            
+        return [self.coordinates,self.amplitudes]
     
     
 class TwinSources(BenchmarksBase):
@@ -95,6 +96,7 @@ class TwinSources(BenchmarksBase):
                 ])
             )
             self.amplitudes.append([1.0,1.0])
+            
         return [self.coordinates,self.amplitudes]
     
     

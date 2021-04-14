@@ -84,7 +84,7 @@ def calc(n_cases,number_sources,frequency,grid,signal_generator):
     cases = []
     for index_case in range(n_cases):
         # number of sources following an uniform distribution
-        n_sources =  np.random.randint(
+        n_sources = np.random.randint(
             low=number_sources[0],high=number_sources[1]+1)
         # selecting points using uniform distribution, no replacement
         index_sources = np.random.choice(
@@ -180,13 +180,7 @@ if __name__ == '__main__':
     print(f'cases per worker: {cases_list}\n')
     
     # signal generator instance with a source on the center, to be 
-    # update later
-    # for now, using the same source and beamforming frequency
-    # source_frequency = frequency
-    # signal_generator = beamlib.signal.TonalMonopole(
-    #     array=array,sources=[[0,0,0]],
-    #     frequencies=source_frequency,c0=343,amplitudes=1.0,
-    #     )
+    # updated later
     signal_generator = beamlib.signal.UncoherentMonopole(
         array=array,sources=[[0,0,0]],
         c0=343,amplitudes=1.0,

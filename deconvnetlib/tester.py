@@ -71,7 +71,7 @@ class Tester():
         
         losses, count_target, count_estimation, ratios = evaluate_model(
             self.model,filename,plot=True,filename_format=fig_fileformat)
-        results = (losses.detach().numpy(), count_target, count_estimation, ratios)
+        results = (losses, count_target, count_estimation, ratios)
         
         deconvnetlib.tools.export_csv(
             result_file,
@@ -82,7 +82,7 @@ class Tester():
         with open(result_file,'r') as f:
             print(f.read() + '\n')
         
-        return np.array(results)
+        return np.array([res.detach().numpy() for res in results])
     
     
     def compare(self,case_name,array=None,grid=None,

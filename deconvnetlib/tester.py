@@ -11,6 +11,7 @@ It uses Beamlib implementations of the deconvolution methods
 
 import os
 import sys
+import glob
 import functools
 import multiprocessing
 import multiprocessing.managers
@@ -29,13 +30,35 @@ except(KeyError):
 import deconvnetlib
 
 
+def check_glob(func):
+    """ Decorator to check if given filename is a glob expression 
+    
+    TODO: make it more general and move it to tools
+    
+    """
+    def wrapper(self,*args,**kwargs):
+        casename = args[0]
+        base_name = self.database_format.replace(r'{:}','')
+        expr = self.database_folder + '/' + self.database_format.format(casename)
+        
+        list_cases = glob.glob(expr)
+        results = []
+        for path in list_cases:
+            case_name = os.path.basename(path)[:].replace(base_name,'')
+            results.append(func(self,case_name,*args[1:],**kwargs))
+        if len(results) == 1: results = results[0]
+        return results
+          
+    return wrapper
+
+
 class Tester():
     
     def __init__(self,parameters,experiment_folder=None,
              database_folder=None,database_format=None):
         
         if database_folder is None: database_folder = './database/'
-        if database_format is None: database_format = '{:}.npy'
+        if database_format is None: database_format = '{:}.npz'
         
         self.model, self.parameters, self.folders = deconvnetlib.loader.load_model(
             experiment_folder,parameters,
@@ -46,6 +69,7 @@ class Tester():
         self.experiment_folder = self.folders['exp']
     
     
+    @check_glob
     def test(self,case_name):
         """ Compares and plots target and estimated source maps
         
@@ -67,7 +91,7 @@ class Tester():
         
         filename = self.database_folder + '/' + self.database_format.format(case_name)
         fig_fileformat = self.folders['figs'] + f'/test_{case_name}' + '_{:06d}'
-        result_file = self.folders['results'] + f'/test.{case_name}.csv'
+        result_file = self.folders['results'] + f'/test_{case_name}.csv'
         
         losses, count_target, count_estimation, ratios = evaluate_model(
             self.model,filename,plot=True,filename_format=fig_fileformat)
@@ -85,6 +109,7 @@ class Tester():
         return np.array([res.detach().numpy() for res in results])
     
     
+    @check_glob
     def compare(self,case_name,array=None,grid=None,
                 frequency=2000,workers=10):
         """ Compares and plots maps obtained by deconvolutionm methods and NN
@@ -135,12 +160,11 @@ class Tester():
         database = np.load(
             f'{self.database_folder:}/' +
             self.database_format.format(case_name))
-        CSMs = np.load(
-            f'{self.database_folder:}/' +
-            self.database_format.format(case_name + '_CSM'))
+        data = database['data']
+        CSMs = database['CSMs']
 
-        beamforming_maps = database[:,0,:,:]
-        source_maps = database[:,1,:,:]
+        beamforming_maps = data[:,0,:,:]
+        source_maps = data[:,1,:,:]
 
         # using the database tensors as is to eval the model only once
         nn_input = torch.tensor(
@@ -148,7 +172,7 @@ class Tester():
         nn_maps = self.model.net(nn_input)
         nn_maps = nn_maps.detach().numpy()
 
-        number_cases = database.shape[0]
+        number_cases = data.shape[0]
 
         list_cases = deconvnetlib.tools.split_cases(
             number_cases,workers,cumulative=True)
@@ -224,7 +248,7 @@ def evaluate_model(model,data,filename_format,
         model: instance of the neural netowrk model, loaded and on eval mode
             
         data: a numpy array with a set of inputs and outputs, format , or 
-            a path to numpy file (*.npy) with the data.
+            a path to numpy file (*.npz) with the data.
         
         filename_format: string with the path for saving the images. It must
             contain a field that will be replaced by a integer indicating the
@@ -263,7 +287,7 @@ def evaluate_model(model,data,filename_format,
 
     if name is None:
         if type(data) is str:
-            name = data.split('/')[-1].replace('.npy','')
+            name = data.split('/')[-1].replace('.npz','')
         else:
             name = 'test'
     print(f'\nEvaluating: {name:} ...\n')
@@ -621,4 +645,5 @@ def map_sources(ref_sources,deconv_sources,X,Y):
     distances = np.min(distances_matrix,axis=1)
     
     return source_mapping, distances
+
 

@@ -119,10 +119,10 @@ def run(
         set_seed(1)
         if gpus > 0:
             warnings.warn(
-                f'Current pytorch deterministic implementations on GPU\'s are '
-                f'only available for ZeroPad2d. Thus, the determinisitic flag '
-                f'just sets the random number seeds. Truly determinitic '
-                f'trainings are only possible with CPU\'s')
+                'Current pytorch deterministic implementations on GPU\'s are '
+                'only available for ZeroPad2d. Thus, the determinisitic flag '
+                'just sets the random number seeds. Truly determinitic '
+                'trainings are only possible with CPU\'s')
         else:
             print('Setting determinisitc flags...')
             torch.use_deterministic_algorithms(True)

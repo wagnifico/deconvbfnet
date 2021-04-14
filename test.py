@@ -28,17 +28,18 @@ if __name__ == '__main__':
     database_folder = args.database_folder
     if database_folder is None: database_folder = './database/'
     database_format = args.database_format
-    if database_format is None: database_format = '{:}.npy'
+    if database_format is None: database_format = '{:}.npz'
 
     tester = deconvnetlib.tester.Tester(
         args.parameters,args.experiment_folder,database_folder,database_format)
     
-    tester.test('benchmarks')
     tester.test('random')
+    tester.test('benchmarks_*')
     
     workers = args.workers
     array = args.array
     grid = args.grid
     
-    tester.compare('benchmarks',array=array,grid=grid,workers=5)
+    tester.compare('benchmarks_*',array=array,grid=grid,workers=5)
     tester.compare('random',array=array,grid=grid,workers=5)
+    

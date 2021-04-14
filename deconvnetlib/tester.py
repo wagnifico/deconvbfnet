@@ -72,26 +72,38 @@ class Tester():
                 frequency=2000,workers=10):
         """ Compares and plots maps obtained by deconvolutionm methods and NN
         
-
         ARGUMENTS
         ----------
         
-            case_name: 
-            array: 
-            grid:
-            frequency:
-            workers:  
+            case_name: string with the name of the case to be used as is
+                replaced in the `database_format` attribute
+                
+            array: microphone array for the analysis. It can be either a
+                filename or an instance of the Array class. Optional, by
+                default (None) reads the file `grid.xml` in the database folder.
+                
+            grid: grid for the analysis. It can be either a filename or an
+                instance of the Grid class. Optional, by default (None) 
+                reads the file `array.xml` in the database folder.
+                
+            frequency: beamforming frequency in Hertz. Optional, default is
+                2000 Hz.
+                
+            workers: number of subprocesses used for comparing the cases.
+                Optional, default is 10.
         
         RETURNS
         -------
+        
             #none#
         
         """
         # load the microphone array and the scanning grid
         if array is None: array = self.database_folder + '/array.xml'
-        array = beamlib.arrays.ArrayBase(array)
+        if type(array) == str: array = beamlib.arrays.ArrayBase(array)
+        
         if grid is None: grid = self.database_folder + '/grid.xml'
-        grid = beamlib.grid.GridBase(grid)
+        if type(grid) == str: array = beamlib.arrays.ArrayBase(grid)
         
         beamforming_args = dict(array=array,grid=grid,frequency=frequency)
         methods = [

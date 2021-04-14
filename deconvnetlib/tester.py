@@ -206,6 +206,8 @@ class Tester():
                 data=results[:,:,index_criterion].T,
             )
         
+        print('\nDone\n')
+        
         return results
         
         
@@ -514,8 +516,6 @@ def compare_methods(
             
             print(f'{current_proc._identity[0]} - {figure_filename}')
             fig.savefig(figure_filename, dpi=400, transparent=True)
-    
-    print('\nDone\n')
     
     return results
 

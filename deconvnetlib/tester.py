@@ -408,7 +408,7 @@ def compare_methods(
     if plot:
         fig, axs = plt.subplots(
             nrows=1,ncols=num_methods,
-            figsize=((4*num_methods+1.5)/2.54,4.5/2.4),
+            figsize=((4*num_methods+1.5)/2.54,4.5/2.54),
             sharex=True,sharey=True,
             constrained_layout=True
             )

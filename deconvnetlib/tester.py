@@ -71,7 +71,7 @@ class Tester():
         
         losses, count_target, count_estimation, ratios = evaluate_model(
             self.model,filename,plot=True,filename_format=fig_fileformat)
-        results = (losses, count_target, count_estimation, ratios)
+        results = (losses.detach().numpy(), count_target, count_estimation, ratios)
         
         deconvnetlib.tools.export_csv(
             result_file,

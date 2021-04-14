@@ -13,6 +13,9 @@ import deconvnetlib.tester
 import deconvnetlib.tools
 import deconvnetlib.visualize
 
+# for database generation
+import deconvnetlib.generator
+import deconvnetlib.benchmarks
 
 
 import os

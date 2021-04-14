@@ -7,7 +7,7 @@ import deconvnetlib.dataset
 import deconvnetlib.modules
 import deconvnetlib.network
 
-# accessory functions for maps and checkpoints
+# acessory functions for maps and checkpoints
 import deconvnetlib.loader
 import deconvnetlib.tester
 import deconvnetlib.tools

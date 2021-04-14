@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 
-Classes and cunftion for evaluating the NN model and to compare it with
+Classes and functions for evaluating the NN model and comparing it with
 classical deconvolution methods.
 
 It uses Beamlib implementations of the deconvolution methods
@@ -209,7 +209,8 @@ class Tester():
         return results
         
         
-def evaluate_model(model,data,filename_format,name=None,plot=True,epsilon=1e-1):
+def evaluate_model(model,data,filename_format,
+                   name=None,plot=True,epsilon=0.0316):
     """ Evaluating the model for a given database
     
     Grid and array are not necessary since it only accounts for the
@@ -217,40 +218,42 @@ def evaluate_model(model,data,filename_format,name=None,plot=True,epsilon=1e-1):
     
     ARGUMENTS
     ----------
-
+    
         model: instance of the neural netowrk model, loaded and on eval mode
             
         data: a numpy array with a set of inputs and outputs, format , or 
             a path to numpy file (*.npy) with the data.
-
+        
         filename_format: string with the path for saving the images. It must
             contain a field that will be replaced by a integer indicating the
             case index.
-
+        
         name: string with the name to be used when saving the files. Optional,
             default is `None`, considers either the filename if `data` is
             a path and `test` otherwise.
-
+        
         plot: boolean defining to plot the comparisons. Optional, default
             is `True`.
-
+        
         epsilon: threshold for defining a point in a map as a source. Used to
             compare the number of expected and estimated sources. Optional,
-            default is 0.01 .
+            default is 0.0316 (corresponds to -15 dB).
+            
+            
         
     RETURNS
     ----------
-
+    
         losses: tensor with the loss for each item of the batch.
         
         count_target: tensor with the number of sources in the target map.
-
+        
         count_estimation: tensor with the number of sources in the
             deconvoluted map.
-
+        
         ratios: tensor with ratio between the target and estimated number
             of sources.
-
+        
     """
 
     # extracting the casename from the filename

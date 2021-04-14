@@ -123,7 +123,7 @@ class Tester():
         if type(array) == str: array = beamlib.arrays.ArrayBase(array)
         
         if grid is None: grid = self.database_folder + '/grid.xml'
-        if type(grid) == str: array = beamlib.arrays.ArrayBase(grid)
+        if type(grid) == str: grid = beamlib.grid.GridBase(grid)
         
         beamforming_args = dict(array=array,grid=grid,frequency=frequency)
         methods = [

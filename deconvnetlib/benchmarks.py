@@ -262,16 +262,14 @@ class ISAE(BenchmarksBase):
         indexes = np.arange(grid.N)
         grid_mask = grid_mask.T.reshape(grid.N)
         
-        self.coordinates, self.amplitudes = [], []
         self.coordinates = grid.coordinates[indexes[grid_mask],:-1]
         n_sources = self.coordinates.shape[0]
         zs = z*np.ones((n_sources,1))
         self.coordinates = np.hstack((self.coordinates,zs))
-        self.amplitudes.append([1.0]*n_sources)
-        
+                
         # putting it in a list to make it compatible to others
-        self.coordinates = [self.coordinates]
-        self.amplitudes = [self.amplitudes]
+        self.coordinates = [self.coordinates.tolist()]
+        self.amplitudes = [[1.0]*n_sources]
                            
         return [self.coordinates,self.amplitudes]
     

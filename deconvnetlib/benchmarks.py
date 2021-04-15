@@ -21,6 +21,7 @@ class BenchmarksBase():
     def plot(self,grid):
         import matplotlib.pyplot as plt
         fig, axs = plt.subplots(1,len(self),sharex=True,sharey=True)
+        if len(self) == 1: axs = [axs]
         for i in range(len(self)):
             axs[i].plot(grid.coordinates[:,0],grid.coordinates[:,1],'+')
             for coords in self.coordinates[i]:
@@ -209,7 +210,71 @@ class RotatingLine(BenchmarksBase):
             self.amplitudes.append([1.0]*n_sources)
             
         return [self.coordinates,self.amplitudes]
+    
+    
+class ISAE(BenchmarksBase):
+    """ Letter ISAE, in reference to ISAE-SUPAERO """
+    
+    def __init__(self,):
+        self.name = 'ISAE'
 
+    def generate(self,grid,z=0.0):
+        
+        # letter height, width and distance in number of grid points
+        h, w, d =  7, 3, 1
+        half_h, half_w, half_d = h//2, w//2, d//2
+        
+        center_index = [grid.x.size // 2, grid.y.size // 2]
+        grid_mask = np.zeros((grid.x.size,grid.x.size),dtype=bool)
+        
+        # letter center
+        lc = np.array(
+            [center_index[0] - ((half_d + w) + (d + half_w) + 1),center_index[1]]
+            )
+        
+        # I
+        grid_mask[lc[0],lc[1]-half_h:lc[1]+half_h+1] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]+half_h] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]-half_h] = True
+        
+        # S
+        lc[0] += w + d
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]+half_h] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]-half_h] = True
+        grid_mask[lc[0]-half_w,lc[1]:lc[1]+half_h] = True
+        grid_mask[lc[0]+half_w,lc[1]-half_h:lc[1]] = True
+        
+        # A
+        lc[0] += w + d
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]+half_h] = True
+        grid_mask[lc[0]-half_w,lc[1]-half_h:lc[1]+half_h] = True
+        grid_mask[lc[0]+half_w,lc[1]-half_h:lc[1]+half_h] = True
+        
+        # E
+        lc[0] += w + d
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]+half_h] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]] = True
+        grid_mask[lc[0]-half_w:lc[0]+half_w+1,lc[1]-half_h] = True
+        grid_mask[lc[0]-half_w,lc[1]-half_h:lc[1]+half_h] = True
+        
+        indexes = np.arange(grid.N)
+        grid_mask = grid_mask.T.reshape(grid.N)
+        
+        self.coordinates, self.amplitudes = [], []
+        self.coordinates = grid.coordinates[indexes[grid_mask],:-1]
+        n_sources = self.coordinates.shape[0]
+        zs = z*np.ones((n_sources,1))
+        self.coordinates = np.hstack((self.coordinates,zs))
+        self.amplitudes.append([1.0]*n_sources)
+        
+        # putting it in a list to make it compatible to others
+        self.coordinates = [self.coordinates]
+        self.amplitudes = [self.amplitudes]
+                           
+        return [self.coordinates,self.amplitudes]
+    
     
 if __name__ == '__main__':
     # Testing implementations
@@ -220,7 +285,9 @@ if __name__ == '__main__':
     grid = beamlib.grid.Uniform(
         n=21,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
 
-    for c in (SingleSource,TwoSources,TwinSources,Circular,RotatingLine,Line):
+    #for c in (SingleSource,TwoSources,TwinSources,Circular,RotatingLine,Line):
+    for c in [ISAE]:
         sources = c()
-        coordinates, amplitudes = sources.calc(grid=grid)
+        coordinates, amplitudes = sources.generate(grid=grid)
+        print(coordinates)
         sources.plot(grid=grid)

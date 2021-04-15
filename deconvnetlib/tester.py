@@ -423,8 +423,8 @@ def compare_methods(
             constrained_layout=True
             )
     
-        # 4 criteria (loss, c1, c2 and c3)
-        criteria_names = ('MSE','$c_R$','$c_D/\Delta x$','$c_L$, dB')
+        # 4 criteria (loss, cN, cD and cL)
+        criteria_names = ('MSE','$c_N$','$c_D/\Delta x$','$c_L$, dB')
     
     results = np.zeros((num_cases,num_methods,4))
     

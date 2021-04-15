@@ -71,7 +71,8 @@ if __name__ == '__main__':
                 deconvnetlib.benchmarks.TwinSources(),
                 deconvnetlib.benchmarks.Circular(),
                 deconvnetlib.benchmarks.Line(),
-                deconvnetlib.benchmarks.RotatingLine()):
+                deconvnetlib.benchmarks.RotatingLine(),
+                deconvnetlib.benchmarks.ISAE()):
             
             coordinates, amplitudes = distribution.generate(grid)
             generator.fixed(

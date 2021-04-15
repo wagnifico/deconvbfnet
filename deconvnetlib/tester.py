@@ -332,7 +332,7 @@ def compare_methods(
     methods,loss_function,grid,
     shared_source_maps,shared_nn_maps,shared_CSMs,
     filename_format,
-    threshold=-15,plot=True,footer='full'):
+    threshold=-10,plot=True,footer='full'):
     """ Comparing the NN model to classical deconvolution methods
     
     It produces images with the classical beamforming map, the DAMAS and
@@ -370,7 +370,7 @@ def compare_methods(
             case index.
         
         threshold: level in dB used relative to the most energetic point
-            on map to distinguish a source. Optinal, default is -15 dB
+            on map to distinguish a source. Optinal, default is -10 dB
         
         plot: boolean defining to plot the comparisons. Optional, default
             is `True`.

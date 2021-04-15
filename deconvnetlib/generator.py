@@ -134,6 +134,8 @@ class Generator():
         
         # split the cases equally among the workers
         number_cases = len(coordinates)
+        if workers > number_cases: workers = number_cases
+        
         cases_list = deconvnetlib.tools.split_cases(
             number_cases,workers,cumulative=True)
         

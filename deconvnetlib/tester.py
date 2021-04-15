@@ -173,7 +173,8 @@ class Tester():
         nn_maps = nn_maps.detach().numpy()
 
         number_cases = data.shape[0]
-
+        if number_cases < workers: workers = number_cases
+        
         list_cases = deconvnetlib.tools.split_cases(
             number_cases,workers,cumulative=True)
         

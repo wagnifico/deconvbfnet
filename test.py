@@ -19,6 +19,7 @@ if __name__ == '__main__':
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
     parser.add_argument('-database_format',default=None)
+    parser.add_argument('-case_name',default=None)
     parser.add_argument('-array',default=None)
     parser.add_argument('-grid',default=None)
     parser.add_argument('-workers',default=10,type=int)
@@ -29,18 +30,19 @@ if __name__ == '__main__':
     if database_folder is None: database_folder = './database/'
     database_format = args.database_format
     if database_format is None: database_format = '{:}.npz'
+    case_name = args.case_name
+    if case_name is None: case_name = 'testing'
 
     tester = deconvnetlib.tester.Tester(
         args.parameters,args.experiment_folder,database_folder,database_format)
     
-    # tester.test('random')
-    # tester.test('benchmarks_*')
+    # testing - comparison of target and estimation pairs
+    tester.test(case_name)
     
     workers = args.workers
     array = args.array
     grid = args.grid
     
-    # tester.compare('benchmarks_*',array=array,grid=grid,workers=5)
-    tester.compare('benchmarks_TwoSources',array=array,grid=grid,workers=5)
-    # tester.compare('random',array=array,grid=grid,workers=5)
+    # comparing - evaluating CNN versus canonical deconvolution methods
+    tester.compare(case_name,array=array,grid=grid,workers=5)
     

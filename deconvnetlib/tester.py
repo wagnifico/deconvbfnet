@@ -600,10 +600,9 @@ def compare_methods(
                 if footer == 'loss':
                     ax.set_xlabel(rf'MSE = {loss_string}',fontsize=8,)
                 elif footer == 'full':
-                    for footer_table in footer_tables[:-1]:
-                        footer_cells = footer_table.get_children()
-                        for cell, txt in zip(footer_cells[:4],cells_text[0]):
-                            cell.get_text().set_text(txt)
+                    footer_cells = footer_tables[method_ind].get_children()
+                    for cell, txt in zip(footer_cells[:4],cells_text[0]):
+                        cell.get_text().set_text(txt)
                                 
             method_ind += 1
         

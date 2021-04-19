@@ -37,7 +37,14 @@ def check_glob(func):
     
     """
     def wrapper(self,*args,**kwargs):
-        case_name = args[0]
+        
+        # check if case_name is passed as kwarg
+        if 'case_name' in kwargs:
+            case_name = kwargs['case_name']
+            del kwargs['case_name']
+        else:
+            case_name = args[0]
+        
         base_name = self.database_format.replace(r'{:}','')
         expr = self.database_folder + '/' + self.database_format.format(case_name)
         

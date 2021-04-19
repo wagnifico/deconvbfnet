@@ -79,6 +79,8 @@ class Generator():
     def random(self,filename,number_cases,range_number,range_level,
                frequency=2000,workers=5):
         
+        frequency = int(frequency)
+        
         beamformer = beamlib.imaging.ConventionalBF(
             array=self.array,grid=self.grid,frequency=frequency)
         

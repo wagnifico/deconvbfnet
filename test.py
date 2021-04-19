@@ -44,5 +44,5 @@ if __name__ == '__main__':
     grid = args.grid
     
     # comparing - evaluating CNN versus canonical deconvolution methods
-    tester.compare(case_name,array=array,grid=grid,workers=5)
+    tester.compare(case_name,array=array,grid=grid,workers=workers)
     

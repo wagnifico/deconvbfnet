@@ -111,9 +111,13 @@ class Tester():
     
     @check_glob
     def compare(self,case_name,array=None,grid=None,
-                frequency=2000,workers=10):
+                frequency=2000,c0=343,workers=10):
         """ Compares and plots maps obtained by deconvolutionm methods and NN
         
+        Threshold used to define a source is the MSL (Maximun Sidelobe Level)
+        returned by the `qualify` method for a source at the center of the
+        scanning grid.
+
         ARGUMENTS
         ----------
         
@@ -130,6 +134,8 @@ class Tester():
                 
             frequency: beamforming frequency in Hertz. Optional, default is
                 2000 Hz.
+        
+            c0: speed of sound in m/s. Optional, default is 343 m/s
                 
             workers: number of subprocesses used for comparing the cases.
                 Optional, default is 10.
@@ -148,7 +154,12 @@ class Tester():
         if type(array) == str: array = beamlib.arrays.ArrayBase(array)
         
         if grid is None: grid = self.database_folder + '/grid.xml'
-        if type(grid) == str: grid = beamlib.grid.GridBase(grid)
+        if type(grid) == str: grid = beamlib.grid.GridBase().load(grid)
+        
+        # calculating the Maximun Sidelobe Level (MSL) for a central source
+        grid_refined = grid.refine(n=101)
+        _, level_threshold = array.qualify(
+            frequency=frequency,grid=grid_refined,c0=c0,max_level=-5)
         
         beamforming_args = dict(array=array,grid=grid,frequency=frequency)
         methods = [
@@ -207,6 +218,7 @@ class Tester():
                 shared_nn_maps=shared_nn_maps,
                 shared_CSMs=shared_CSMs,
                 filename_format=filename_format,
+                threshold=level_threshold,
                 loss_function=self.model.loss,
                 )
 
@@ -265,9 +277,7 @@ def evaluate_model(model,data,filename_format,
         epsilon: threshold for defining a point in a map as a source. Used to
             compare the number of expected and estimated sources. Optional,
             default is 0.0316 (corresponds to -15 dB).
-            
-            
-        
+    
     RETURNS
     ----------
     
@@ -371,8 +381,8 @@ def _compare_methods(
             case index.
         
         threshold: level in dB used relative to the most energetic point
-            on map to distinguish a source. Optinal, default is -10 dB
-        
+            on map to distinguish a source. Optional, default is -10dB.
+
         plot: boolean defining to plot the comparisons. Optional, default
             is `True`.
         
@@ -463,7 +473,6 @@ def _compare_methods(
         results[counter,-1,:] = [
             nn_loss, sources_ratio, avg_distance, avg_level_deviation
             ]
-        
         
         
         if first_plot and plot and footer == 'full':
@@ -610,7 +619,7 @@ def _compare_methods(
         if plot:
             figure_filename = filename_format.format(case_ind)
             
-            print(f'{current_proc._identity[0]} - {figure_filename}')
+            print(f'{current_proc._identity[0]} - {figure_filename}',flush=True)
             fig.savefig(figure_filename, dpi=400, transparent=True)
     
     return results

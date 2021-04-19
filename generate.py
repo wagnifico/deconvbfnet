@@ -36,7 +36,7 @@ if __name__ == '__main__':
         data_folder = f'{cwd}/database/'
     os.makedirs(data_folder,exist_ok=True)
     
-    frequency = args.frequency
+    frequency = int(args.frequency)
     workers = args.workers
     number_cases = args.n
     size = args.size

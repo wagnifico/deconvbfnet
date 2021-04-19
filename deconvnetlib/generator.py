@@ -80,7 +80,7 @@ class Generator():
                frequency=2000,workers=5):
         
         frequency = int(frequency)
-        
+
         beamformer = beamlib.imaging.ConventionalBF(
             array=self.array,grid=self.grid,frequency=frequency)
         
@@ -130,9 +130,10 @@ class Generator():
     
     def fixed(self,filename,coordinates,amplitudes,frequency=2000,workers=5,):
         
+        frequency = int(frequency)
+
         beamformer = beamlib.imaging.ConventionalBF(
             array=self.array,grid=self.grid,frequency=frequency)
-        
         
         # split the cases equally among the workers
         number_cases = len(coordinates)

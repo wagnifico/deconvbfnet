@@ -479,7 +479,7 @@ def _compare_methods(
             # due to a bug in automativ fontsize, creating all tables once
             # and with a reference text so it remains uniform for all maps
             footer_tables = []
-            base_cells_text = [[r'$10 \times 10^{-9}$','000.00','00.00','00.00']]
+            base_cells_text = [[r'$10 \times 10^{-10}$','000.00','00.00','00.00']]
             for ax in axs:
                 footer_tables.append(
                     ax.table(
@@ -489,7 +489,7 @@ def _compare_methods(
                         colLabels=criteria_names,
                         loc='bottom',
                         cellLoc='center',edges='horizontal',
-                        fontsize=10,
+                        fontsize=9,
                         in_layout=False,
                         )
                     )
@@ -497,7 +497,7 @@ def _compare_methods(
                 # forcing fontsize
                 for cell in footer_cells:
                     cell.PAD = 0.01
-                    cell.set_fontsize(10)
+                    cell.set_fontsize(9)
         
         # CNN model results is done first but plotted on last axis
         if plot:
@@ -517,18 +517,18 @@ def _compare_methods(
                     grid.x,grid.y,nn_map_level,ax=ax)
                 cbar = beamlib.visualize.surface.add_colorbar(
                     fig, image_CNN,
-                    label=r'$\Delta$ source power, dB',
                     ax=ax, shrink=0.6, fraction=0.025, aspect=30)
                 cbar.ax.yaxis.set_tick_params(pad=1)
                 cbar.set_ticks(colorbar_ticks)
-                cbar.ax.tick_params(length=2.0,width=0.5)
+                cbar.ax.tick_params(length=2.0,width=0.5,labelsize=5)
+                cbar.set_label(r'$\Delta$ source power, dB',size=6.5)
                 
                 # defining the colomap/colorbar limits
                 image_CNN.set_clim([threshold,0])
                 sources_CNN = ax.plot(
                     sources[:,0],sources[:,1],'xg',
                     linewidth=0.5,markersize=2.5)[0]
-                ax.set_title('CNN', size=8, pad=0.75)
+                ax.set_title('CNN', size=7.0, pad=3.0)
                 ax.set_xticks([]), ax.set_yticks([])
     
                 # list to store the classical deconvolution methods images
@@ -598,7 +598,7 @@ def _compare_methods(
                     # defining the colomap/colorbar limits
                     mappable.set_clim([threshold,0])
                     
-                    ax.set_title(method.name, size=8, pad=0.75)
+                    ax.set_title(method.name, size=7.0, pad=3.0)
                     ax.set_xticks([]), ax.set_yticks([])
                 else:
                     image_convs[method_ind].set_data(

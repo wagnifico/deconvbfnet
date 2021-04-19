@@ -27,8 +27,8 @@ Example of script used to generate a database (system environment variables `LIB
 
 conda activate deconvnet
 
-LIB_FOLDER='/users/p20035/goncalve/dev/deeplearning/deconvnet'
-export BEAMLIB_LIB_FOLDER='/users/p20035/goncalve/dev/beamforming/beamlib'
+LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
+export BEAMLIB_LIB_FOLDER="${HOME}/dev/beamforming/beamlib"
 
 python "${LIB_FOLDER}/generate.py" \
     -n=100 -min=1 -max=1 -workers=9 -filename=testing
@@ -47,7 +47,7 @@ Example of script used to train the model:
 
 conda activate deconvnet
 
-LIB_FOLDER='/users/p20035/goncalve/dev/deeplearning/deconvnet'
+LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```

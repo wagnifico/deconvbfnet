@@ -15,20 +15,21 @@ do
     # with non constant and constant source amplitudes
     for range in 10 0
     do
+        # validation database
         python "${LIB_FOLDER}/generate.py" \
-            -n=1000 -min=1 -max=10 -workers=9 \
+            -n=1000 -min=1 -max=10 -workers=20 \
             -range=${range} -frequency=${frequency} \
             -datafolder='./files/' \
             -filename="validation_${range}dB"
-        
+        # training database
         python "${LIB_FOLDER}/generate.py" \
-            -n=5000 -min=1 -max=10 -workers=9
+            -n=5000 -min=1 -max=10 -workers=20 \
             -range=${range} -frequency=${frequency} \
             -datafolder='./files/' \
             -filename="training_${range}dB"
-        
+        # testing database
         python "${LIB_FOLDER}/generate.py" \
-            -n=100 -min=1 -max=10 -workers=9 \
+            -n=100 -min=1 -max=10 -workers=20 \
             -range=${range} -frequency=${frequency} \
             -datafolder='./files/' \
             -filename="testing_${range}dB"

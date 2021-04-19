@@ -118,7 +118,7 @@ class Tester():
     
     @check_glob
     def compare(self,case_name,array=None,grid=None,
-                frequency=2000,c0=343,workers=10):
+                frequency=2000,c0=343,workers=10,**kwargs):
         """ Compares and plots maps obtained by deconvolutionm methods and NN
         
         Threshold used to define a source is the MSL (Maximun Sidelobe Level)
@@ -146,6 +146,9 @@ class Tester():
                 
             workers: number of subprocesses used for comparing the cases.
                 Optional, default is 10.
+            
+            **kwargs: keword arguments to be passed to `_compare_methods`
+                function
         
         RETURNS
         -------
@@ -227,6 +230,7 @@ class Tester():
                 filename_format=filename_format,
                 threshold=level_threshold,
                 loss_function=self.model.loss,
+                **kwargs,
                 )
 
             with multiprocessing.Pool(processes=workers,) as pool:

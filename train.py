@@ -104,13 +104,18 @@ def run(
         try:
             shutil.copy(
                 parameters_file,
-                experiment_folder + '/parameters.yaml'
+                f'{experiment_folder}/parameters.yaml'
                 )
         except shutil.SameFileError:
             pass
 
         with open(parameters_file) as file:
             parameters = yaml.load(file, Loader=yaml.FullLoader)
+    else:
+        # creating a parameters file in the experiment's folder
+        with open(f'{experiment_folder}/parameters.yaml', 'w') as file:
+            yaml.dump(parameters, file, default_flow_style=False)
+        
 
     if database_folder is None:
         database_folder = os.getcwd() + '/database/'

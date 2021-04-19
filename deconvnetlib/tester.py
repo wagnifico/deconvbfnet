@@ -139,7 +139,7 @@ class Tester():
         
             results: numpy array with the comparison criteria for the cases
                 available on the database in shape [num_cases,4,4].
-                More details in `compare_methods`
+                More details in `_compare_methods`
         
         """
         
@@ -200,7 +200,7 @@ class Tester():
             shared_CSMs = deconvnetlib.tools.SharedArr(smm, CSMs)
 
             fun = functools.partial(
-                compare_methods,
+                _compare_methods,
                 methods=methods,
                 grid=grid,
                 shared_source_maps=shared_source_maps,
@@ -328,7 +328,7 @@ def evaluate_model(model,data,filename_format,
     return losses, count_target, count_estimation, ratios
 
 
-def compare_methods(
+def _compare_methods(
     indexes,
     methods,loss_function,grid,
     shared_source_maps,shared_nn_maps,shared_CSMs,

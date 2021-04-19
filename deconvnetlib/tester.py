@@ -37,9 +37,9 @@ def check_glob(func):
     
     """
     def wrapper(self,*args,**kwargs):
-        casename = args[0]
+        case_name = args[0]
         base_name = self.database_format.replace(r'{:}','')
-        expr = self.database_folder + '/' + self.database_format.format(casename)
+        expr = self.database_folder + '/' + self.database_format.format(case_name)
         
         list_cases = glob.glob(expr)
         results = []

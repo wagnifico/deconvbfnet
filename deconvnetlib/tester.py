@@ -562,7 +562,7 @@ def _compare_methods(
         ###
         
         method_ind = 0
-        for method, ax in zip(methods,axs[:-1]):
+        for method in methods:
             
             # performing the beamforming calculation
             method.solve(CSM)
@@ -584,6 +584,7 @@ def _compare_methods(
             ]
             
             if plot:
+                ax = axs[method]
                 
                 loss_string = deconvnetlib.visualize.fancy_scientific(
                         f'{method_loss:.2e}')
@@ -629,9 +630,10 @@ def _compare_methods(
         
         if plot:
             figure_filename = filename_format.format(case_ind)
-            
             print(f'{current_proc._identity[0]} - {figure_filename}',flush=True)
             fig.savefig(figure_filename, dpi=400, transparent=True)
+        else:
+            print(f'{current_proc._identity[0]} - {case_ind}',flush=True)
     
     return results
 

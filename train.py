@@ -37,7 +37,7 @@ def run(
     experiment='test',experiment_folder=None,
     database_folder=None,database_format=None,
     epochs=100,deterministic=False,
-    num_workers=4,batch_size=500,
+    num_workers=4,batch_size=500,period=None,
     ):
     """ Set the neural network and perfoms the training
     
@@ -77,6 +77,9 @@ def run(
         batch_size: batch size (number of processes input-output pairs
             considered simultaneously). Optional, default is 500.
         
+        period: interval (number of epochs) between checkpoints. Optional, if
+            not given, 1/10 of the maximun number of epochs is used
+
     """
     
     library_folder = os.path.dirname(os.path.realpath(__file__))
@@ -165,15 +168,15 @@ def run(
         except(AttributeError):
             pass # padding has no initialization
     
+    if period is None: period = epochs // 10
+    
     checkpoint_callback = ModelCheckpoint(
         dirpath=ckpts_folder,
         filename=experiment + '_{epoch:06d}_{val_loss:6.2e}',
-        # save_best_only=True,
-        # save_top_k=-1,
         verbose=True,
         monitor='val_loss',
         mode='min',
-        period=epochs//10,
+        period=period,
         save_last=True,
     )
 
@@ -209,13 +212,16 @@ def run(
     end = timeit.default_timer()
     
     # copying the best model checkpoint file
-    try: # unknown bug!
+    try: # in the case of no best has been defined
         shutil.copy(
             checkpoint_callback.best_model_path,
             ckpts_folder + '/best.ckpt'
         )
     except(FileNotFoundError):
-        pass
+        shutil.copy(
+            ckpts_folder + '/last.ckpt',
+            ckpts_folder + '/best.ckpt'
+        )
 
     print(f'Elapsed time (in seconds): {end - start:12.3f}')
     print('#'*72)

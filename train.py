@@ -92,6 +92,7 @@ def run(
     # where the script was called
     if experiment_folder is None:
         experiment_folder = os.getcwd() + '/' + experiment
+    os.makedirs(f'{experiment_folder}', exist_ok=True)
 
     # by default, consider the sample parameters file
     if not isinstance(parameters, dict):
@@ -113,7 +114,6 @@ def run(
             parameters = yaml.load(file, Loader=yaml.FullLoader)
     else:
         # creating a parameters file in the experiment's folder
-        os.makedirs(f'{experiment_folder}', exist_ok=True)
         with open(f'{experiment_folder}/parameters.yaml', 'w') as file:
             yaml.dump(parameters, file, default_flow_style=False)
         

@@ -209,10 +209,13 @@ def run(
     end = timeit.default_timer()
     
     # copying the best model checkpoint file
-    shutil.copy(
-        checkpoint_callback.best_model_path,
-        ckpts_folder + '/best.ckpt'
-    )
+    try: # unknown bug!
+        shutil.copy(
+            checkpoint_callback.best_model_path,
+            ckpts_folder + '/best.ckpt'
+        )
+    except(FileNotFoundError):
+        pass
 
     print(f'Elapsed time (in seconds): {end - start:12.3f}')
     print('#'*72)

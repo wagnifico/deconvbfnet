@@ -76,7 +76,7 @@ def load_model(experiment_folder=None,parameters_file=None,
         checkpoint_file = folders['ckpts'] + 'best.ckpt'
 
     model = deconvnetlib.network.DeconvNetModule.load_from_checkpoint(
-        checkpoint_file,net=net)
+        checkpoint_file,net=net,map_location={'cuda':'cpu'})
     model.eval()
 
     return model, parameters, folders

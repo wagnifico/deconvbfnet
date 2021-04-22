@@ -63,20 +63,10 @@ class TukeyPad2d(nn.Module):
         
         # reshape to depthwise convolutional weight
         kernel = kernel.view(1, 1, *kernel.size())
-
-        # send kernel to gpu, if available and on training
-        if torch.cuda.is_available() and self.training:
-            kernel = kernel.to('cuda')
-        
-        self.kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))
+        kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))
+        self.register_buffer('kernel', kernel)
     
     def forward(self, x):
-        # force sending the kernel to the device of the argument due to error
-        # when training on GPU and testing on CPU or the other way around
-        # TODO: do this everytime is not good for performance, find a way 
-        # to send kernel to device at the time model.to(device) is called 
-
-        self.kernel = self.kernel.to(x.device)
         return self.pad(x) * self.kernel
 
 

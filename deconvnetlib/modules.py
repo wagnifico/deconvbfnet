@@ -71,6 +71,12 @@ class TukeyPad2d(nn.Module):
         self.kernel = kernel.repeat(1, *[1] * (kernel.dim() - 1))
     
     def forward(self, x):
+        # force sending the kernel to the device of the argument due to error
+        # when training on GPU and testing on CPU or the other way around
+        # TODO: do this everytime is not good for performance, find a way 
+        # to send kernel to device at the time model.to(device) is called 
+
+        self.kernel = self.kernel.to(x.device)
         return self.pad(x) * self.kernel
 
 

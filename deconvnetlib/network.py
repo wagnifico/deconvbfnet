@@ -9,13 +9,10 @@ Neural network architecture and callbacks
 
 """
 
-import numpy as np
-
 import torch
 from torch import nn
 import torch.nn.functional as F
 import pytorch_lightning as pl
-from pytorch_lightning.callbacks import Callback
 
 import deconvnetlib.visualize
 import deconvnetlib.modules

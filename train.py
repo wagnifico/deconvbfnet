@@ -164,7 +164,7 @@ def run(
     valid_loader = torch.utils.data.DataLoader(
         valid_dataset,**loader_dict)
 
-    net = deconvnetlib.network.sampleConv2D(**parameters)
+    net = deconvnetlib.network.DeconvNet(**parameters)
     # displaying architecture on terminal
     net.summary()
 

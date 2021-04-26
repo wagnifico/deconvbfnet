@@ -18,7 +18,7 @@ import deconvnetlib.visualize
 import deconvnetlib.modules
 
 
-class sampleConv2D(nn.Module):
+class DeconvNet(nn.Module):
     """ Network architecture
 
     Modulable, base on arguments given at start. 

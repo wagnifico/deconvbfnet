@@ -67,7 +67,7 @@ def load_model(experiment_folder=None,parameters_file=None,
         for _, folder in folders.items():
             os.makedirs(folder, exist_ok=True)
 
-    net = deconvnetlib.network.sampleConv2D(**parameters)
+    net = deconvnetlib.network.DeconvNet(**parameters)
 
     # displaying architecture on terminal
     if verbose: net.summary()

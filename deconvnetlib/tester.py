@@ -584,7 +584,7 @@ def _compare_methods(
             ]
             
             if plot:
-                ax = axs[method]
+                ax = axs[method_ind]
                 
                 loss_string = deconvnetlib.visualize.fancy_scientific(
                         f'{method_loss:.2e}')

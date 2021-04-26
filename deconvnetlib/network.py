@@ -124,11 +124,13 @@ class DeconvNetModule(pl.LightningModule):
         self.hparams = hparams
         self.net = net
         self.loss = torch.nn.MSELoss(reduction='mean')
+        self.learning_rate = hparams['learning_rate']
+
     
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(
             self.parameters(),
-            lr=1e-3,
+            lr=self.learning_rate,
             weight_decay=0)
         scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
             optimizer, mode='min',
@@ -180,7 +182,7 @@ class DeconvNetModule(pl.LightningModule):
         # (input) and deconvoluted map (output)
         fig, ax = deconvnetlib.visualize.plot_evaluation(
             x, y, y_hat,
-            filename=self.hparams["results_folder"]+'/test_result_{:06d}')
+            filename=self.hparams['results_folder']+'/test_result_{:06d}')
         
         self.log('test_loss', [losses])
         self.log('test_count', [ratios])

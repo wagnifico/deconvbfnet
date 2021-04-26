@@ -38,6 +38,7 @@ def run(
     database_folder=None,database_format=None,
     epochs=100,deterministic=False,
     num_workers=4,batch_size=500,period=None,
+    learning_rate=1e-3,
     ):
     """ Set the neural network and perfoms the training
     
@@ -79,6 +80,9 @@ def run(
         
         period: interval (number of epochs) between checkpoints. Optional, if
             not given, 1/10 of the maximun number of epochs is used
+
+        learning_rate: initial training learning rate. Optional, default value
+            is 0.001
 
     """
     
@@ -200,6 +204,7 @@ def run(
     hparams = dict(
         experiment_folder=experiment_folder,
         results_folder=results_folder,
+        learning_rate=learning_rate,
     )
     model = deconvnetlib.network.DeconvNetModule(net,hparams)
 

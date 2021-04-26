@@ -38,7 +38,7 @@ def run(
     database_folder=None,database_format=None,
     epochs=100,deterministic=False,
     num_workers=4,batch_size=500,period=None,
-    learning_rate=1e-3,
+    learning_rate=1e-3,patience=5,
     ):
     """ Set the neural network and perfoms the training
     
@@ -83,6 +83,9 @@ def run(
 
         learning_rate: initial training learning rate. Optional, default value
             is 0.001
+
+        patience: maximun number of epochs without improvement of validation
+            loss before early stop. Optional, default is 5.
 
     """
     
@@ -185,7 +188,8 @@ def run(
     )
 
     early_stop_callback = pl.callbacks.early_stopping.EarlyStopping(
-        monitor='val_loss', min_delta=0.0, patience=5,
+        monitor='val_loss',
+        min_delta=0.0, patience=patience,
         verbose=False, mode='min',strict=True
         )
 

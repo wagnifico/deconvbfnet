@@ -173,9 +173,9 @@ class Tester():
         
         beamforming_args = dict(array=array,grid=grid,frequency=frequency)
         methods = [
-            beamlib.imaging.ConventionalBF(**beamforming_args),
-            beamlib.imaging.DAMAS(**beamforming_args),
-            beamlib.imaging.CLEAN_SC(**beamforming_args)
+            beamlib.beamforming.ConventionalBF(**beamforming_args),
+            beamlib.beamforming.DAMAS(**beamforming_args),
+            beamlib.beamforming.CLEAN_SC(**beamforming_args)
         ]
         
         database = np.load(
@@ -472,7 +472,7 @@ def _compare_methods(
         # normalizing the NN ap so the comparison is compatible to others
         nn_map_norm = nn_map/np.max(nn_map)
         # convert to dB
-        nn_map_level = beamlib.imaging.calculate_level(nn_map)
+        nn_map_level = beamlib.beamforming.calculate_level(nn_map)
         
         nn_loss = calc_loss(nn_map_norm,source_map)
         sources_ratio, avg_distance, avg_level_deviation = \
@@ -547,7 +547,7 @@ def _compare_methods(
                 image_convs, sources_convs = [], []
                 
             else:
-                image_CNN.set_data(beamlib.imaging.calculate_level(nn_map))
+                image_CNN.set_data(beamlib.beamforming.calculate_level(nn_map))
                 sources_CNN.set_data(sources[:,0],sources[:,1])
                 
                 
@@ -676,10 +676,10 @@ def calculate_criteria(ref_map,deconv_map,X,Y,threshold=-15):
     """
     
     ref_sources_ind, ref_sources_level, ref_sources_mask = get_sources(
-        beamlib.imaging.calculate_level(ref_map),threshold)
+        beamlib.beamforming.calculate_level(ref_map),threshold)
     
     deconv_sources_ind, deconv_sources_level, deconv_sources_mask = get_sources(
-        beamlib.imaging.calculate_level(deconv_map),threshold)
+        beamlib.beamforming.calculate_level(deconv_map),threshold)
     
     # criterion 1 - number of sources
     ref_n_sources = len(ref_sources_ind)

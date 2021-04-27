@@ -65,7 +65,8 @@ class DeconvNet(nn.Module):
             nn.ReplicationPad2d(pad_size),
             nn.ReflectionPad2d(pad_size),
             nn.ZeroPad2d(pad_size),
-            deconvnetlib.modules.TukeyPad2d(kernel_size=[shape[0]+2]*2), 
+            deconvnetlib.modules.TukeyPad2d(
+                kernel_size=[shape[0]+2*pad_size]*2), 
         ]
 
         layers = []

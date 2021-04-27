@@ -57,13 +57,14 @@ class DeconvNet(nn.Module):
         
         n_blocks = len(channels) + 1
         kernel_size = 3
+        pad_size = kernel_size // 2
         # accounting for the first and last channels (always one)
         channels = [1,*channels,1]
 
         list_paddings = [
-            nn.ReplicationPad2d(1),
-            nn.ReflectionPad2d(1),
-            nn.ZeroPad2d(1),
+            nn.ReplicationPad2d(pad_size),
+            nn.ReflectionPad2d(pad_size),
+            nn.ZeroPad2d(pad_size),
             deconvnetlib.modules.TukeyPad2d(kernel_size=[shape[0]+2]*2), 
         ]
 
@@ -126,7 +127,6 @@ class DeconvNetModule(pl.LightningModule):
         self.loss = torch.nn.MSELoss(reduction='mean')
         self.learning_rate = hparams['learning_rate']
 
-    
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(
             self.parameters(),

@@ -487,7 +487,7 @@ def _compare_methods(
         
         
         if first_plot and plot and footer == 'full':
-            # due to a bug in automativ fontsize, creating all tables once
+            # due to a bug in automatic fontsize, creating all tables once
             # and with a reference text so it remains uniform for all maps
             footer_tables = []
             base_cells_text = [[r'$10 \times 10^{-10}$','000.00','00.00','00.00']]

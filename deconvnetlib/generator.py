@@ -81,7 +81,7 @@ class Generator():
         
         frequency = int(frequency)
 
-        beamformer = beamlib.imaging.ConventionalBF(
+        beamformer = beamlib.beamforming.ConventionalBF(
             array=self.array,grid=self.grid,frequency=frequency)
         
         # calculating the database in parallel
@@ -132,7 +132,7 @@ class Generator():
         
         frequency = int(frequency)
 
-        beamformer = beamlib.imaging.ConventionalBF(
+        beamformer = beamlib.beamforming.ConventionalBF(
             array=self.array,grid=self.grid,frequency=frequency)
         
         # split the cases equally among the workers

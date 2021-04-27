@@ -9,11 +9,13 @@ Module with functions used to load a model
 import os
 import yaml
 
+import torch
+
 import deconvnetlib.network
 
 
 def load_model(experiment_folder=None,parameters_file=None,
-    checkpoint_file=None,mkdirs=True,verbose=False):
+    checkpoint_file=None,mkdirs=True,verbose=False,device='cpu'):
     """ Load a saved checkpoint and returns the model
     
     ARGUMENTS
@@ -35,6 +37,9 @@ def load_model(experiment_folder=None,parameters_file=None,
 
         verbose: boolean indicating if the neural nework architecture
             should be displyed after loading. Optional, default is False.
+            
+        device: string with the device where to load the model. It can be
+            either 'cpu' or 'cuda'. Optional, default is 'cpu'
 
     RETURNS
     ----------
@@ -76,7 +81,7 @@ def load_model(experiment_folder=None,parameters_file=None,
         checkpoint_file = folders['ckpts'] + 'best.ckpt'
 
     model = deconvnetlib.network.DeconvNetModule.load_from_checkpoint(
-        checkpoint_file,net=net,map_location={'cuda':'cpu'})
+        checkpoint_file,net=net,map_location=torch.device(device))
     model.eval()
 
     return model, parameters, folders

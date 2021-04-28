@@ -121,7 +121,7 @@ class Tester():
     
     @check_glob
     def compare(self,case_name,array=None,grid=None,
-                frequency=2000,c0=343,workers=10,**kwargs):
+                frequency=2000,c0=343,workers=10,number_cases=0,**kwargs):
         """ Compares and plots maps obtained by deconvolutionm methods and NN
         
         Threshold used to define a source is the MSL (Maximun Sidelobe Level)
@@ -149,6 +149,9 @@ class Tester():
                 
             workers: number of subprocesses used for comparing the cases.
                 Optional, default is 10.
+
+            number_cases: number of cases to consider. Optional, if 0
+                (default), all cases in dataset are considered.
             
             **kwargs: keword arguments to be passed to `_compare_methods`
                 function
@@ -187,8 +190,10 @@ class Tester():
         data = database['data']
         CSMs = database['CSMs']
 
-        beamforming_maps = data[:,0,:,:]
-        source_maps = data[:,1,:,:]
+        if number_cases == 0: number_cases = data.shape[0]
+
+        beamforming_maps = data[:number_cases,0,:,:]
+        source_maps = data[:number_cases,1,:,:]
 
         # using the database tensors as is to eval the model only once
         nn_input = torch.tensor(
@@ -196,7 +201,6 @@ class Tester():
         nn_maps = self.model.net(nn_input)
         nn_maps = nn_maps.detach().numpy()
 
-        number_cases = data.shape[0]
         if number_cases < workers: workers = number_cases
         
         list_cases = deconvnetlib.tools.split_cases(

@@ -57,14 +57,16 @@ class DeconvNet(nn.Module):
         
         n_blocks = len(channels) + 1
         kernel_size = 3
+        pad_size = kernel_size // 2
         # accounting for the first and last channels (always one)
         channels = [1,*channels,1]
 
         list_paddings = [
-            nn.ReplicationPad2d(1),
-            nn.ReflectionPad2d(1),
-            nn.ZeroPad2d(1),
-            deconvnetlib.modules.TukeyPad2d(kernel_size=[shape[0]+2]*2), 
+            nn.ReplicationPad2d(pad_size),
+            nn.ReflectionPad2d(pad_size),
+            nn.ZeroPad2d(pad_size),
+            deconvnetlib.modules.TukeyPad2d(
+                kernel_size=[shape[0]+2*pad_size]*2), 
         ]
 
         layers = []
@@ -109,13 +111,18 @@ class DeconvNet(nn.Module):
 
 
 class DeconvNetModule(pl.LightningModule):
-    """ 
+    """ Lightning module with the neural network
 
     ARGUMENTS
     ----------
 
         net: neural network (torch's nn.Module class instance)
-        hparams: paramereters
+
+        hparams: dict with hyperparamereters and training properties that will
+            be available during all steps. Keys:
+            - `experiment_folder`: folder where to store the experiment
+            - `results_folder`: folder where to store the results
+            - `learning_rate`: training learning rate
 
     """
 
@@ -126,7 +133,6 @@ class DeconvNetModule(pl.LightningModule):
         self.loss = torch.nn.MSELoss(reduction='mean')
         self.learning_rate = hparams['learning_rate']
 
-    
     def configure_optimizers(self):
         optimizer = torch.optim.Adam(
             self.parameters(),

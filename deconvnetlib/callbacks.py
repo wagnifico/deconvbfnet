@@ -43,9 +43,17 @@ class PrintCallback(Callback):
     
     def on_train_end(self, trainer, pl_module):
         values = np.array(self.convergence)
-        fig, ax = deconvnetlib.visualize.plot_convergence(
-            values[:,0],values[:,1],values[:,2])
         
+        # exporint a csv file with the evolution of the losses
+        deconvnetlib.tools.export_csv(
+            filename=f'{self.destination_folder:}/data_convergence.csv',
+            names=['epoch','train_loss','valid_loss','ratio'],
+            data=values.T)
+
+        # ploting and saving a graph with the loss convergence
+        fig, ax = deconvnetlib.visualize.plot_convergence(
+            values[:,0],values[:,1],values[:,2])    
         fig.savefig(
             f'{self.destination_folder:}/graph_convergence.png',dpi=300)
+
         print('\nend\n')

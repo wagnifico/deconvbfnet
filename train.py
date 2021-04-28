@@ -35,7 +35,7 @@ def set_seed(seed):
 def run(
     parameters=None,
     experiment='test',experiment_folder=None,
-    database_folder=None,database_format=None,
+    database_folder=None,database_format=None,datapoints=0,
     epochs=100,deterministic=False,
     num_workers=4,batch_size=500,period=None,
     learning_rate=1e-3,patience=5,
@@ -65,6 +65,12 @@ def run(
         database_format: string with the format of the files with the database.
             Name of the file may include information such as the frequency.
             Optional, default (None) considers default filenames.
+
+        datapoints: number of datapoints to consider during training. If this
+            value is smaller than the number of datapoints available, a random
+            subset is selected. Number of datapoints used on validation are
+            fixed to 20% of those used in training. Optional, default (0), uses
+            all the number of datapoints available
 
         epochs: number of epochs. Optional, default is 100.
 
@@ -154,15 +160,28 @@ def run(
     loader_dict = dict(num_workers=num_workers,batch_size=batch_size)
 
     if database_format is None: database_format = r'{:}.npy'
-    train_dataset = deconvnetlib.dataset.DeconvNetDataset(
-        f'{database_folder:}/' + database_format.format('training'))
-    valid_dataset = deconvnetlib.dataset.DeconvNetDataset(
-        f'{database_folder:}/' + database_format.format('validation'))
-    
-    train_loader = torch.utils.data.DataLoader(
-        train_dataset,**loader_dict,shuffle=True)
-    valid_loader = torch.utils.data.DataLoader(
-        valid_dataset,**loader_dict)
+
+    datasets, loaders = {}, {}
+    # calculating the number of datapoints
+    len_datasets = [datapoints,int(0.2*datapoints)]
+    print('\nDefining dataset...')
+    for step_name, step_len in zip(('training','validation'),len_datasets):
+        datasets[step_name] = deconvnetlib.dataset.DeconvNetDataset(
+            f'{database_folder:}/' + database_format.format(step_name) )
+        
+        # random sub-sampling if number of datapoints is limited
+        if step_len > 0 and step_len < len(datasets[step_name]):
+            subset_indice = torch.randint(
+                low=0,high=len(datasets[step_name]),size=[step_len])
+            datasets[step_name] = torch.utils.data.Subset(
+                dataset=datasets[step_name],
+                indices=subset_indice,
+                )
+        print(f'{step_name:>15}: {len(datasets[step_name]):>8d}')
+        
+        loaders[step_name] = torch.utils.data.DataLoader(
+            datasets[step_name],**loader_dict,shuffle=step_name=='training')
+    print('')
 
     net = deconvnetlib.network.DeconvNet(**parameters)
     # displaying architecture on terminal
@@ -215,8 +234,8 @@ def run(
     start = timeit.default_timer()
     trainer.fit(
         model,
-        train_dataloader=train_loader,
-        val_dataloaders=valid_loader,
+        train_dataloader=loaders['training'],
+        val_dataloaders=loaders['validation'],
         )
     end = timeit.default_timer()
     

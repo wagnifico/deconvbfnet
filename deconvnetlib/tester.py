@@ -26,6 +26,7 @@ if importlib.find_loader('beamlib') is not None:
 else:
     try:
         sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
+        import beamlib
         beamlib.check_version()
     except(KeyError):
         print('Beamlib not found, some features will not work')

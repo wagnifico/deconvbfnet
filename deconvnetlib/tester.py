@@ -20,12 +20,15 @@ import numpy as np
 import torch
 import matplotlib.pyplot as plt
 
-try:
-    sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
+import importlib
+if importlib.find_loader('beamlib') is not None:
     import beamlib
-    beamlib.check_version()
-except(KeyError):
-    print('Beamlib not found, some features will not work')
+else:
+    try:
+        sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
+        beamlib.check_version()
+    except(KeyError):
+        print('Beamlib not found, some features will not work')
     
 import deconvnetlib
 

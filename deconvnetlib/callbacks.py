@@ -46,7 +46,7 @@ class PrintCallback(Callback):
         
         # exporint a csv file with the evolution of the losses
         deconvnetlib.tools.export_csv(
-            filename=f'{self.destination_folder:}/convergence.csv',
+            filename=f'{self.destination_folder:}/data_convergence.csv',
             names=['epoch','train_loss','valid_loss','ratio'],
             data=values.T)
 

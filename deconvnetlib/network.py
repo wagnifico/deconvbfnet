@@ -111,13 +111,18 @@ class DeconvNet(nn.Module):
 
 
 class DeconvNetModule(pl.LightningModule):
-    """ 
+    """ Lightning module with the neural network
 
     ARGUMENTS
     ----------
 
         net: neural network (torch's nn.Module class instance)
-        hparams: paramereters
+
+        hparams: dict with hyperparamereters and training properties that will
+            be available during all steps. Keys:
+            - `experiment_folder`: folder where to store the experiment
+            - `results_folder`: folder where to store the results
+            - `learning_rate`: training learning rate
 
     """
 

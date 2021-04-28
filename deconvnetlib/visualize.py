@@ -70,8 +70,8 @@ def plot_grid(X, Y, A, ax=None, cmap='hot_r'):
     scan_grid_n = A.shape[-1]
     grid_x, grid_y = X[0,:], Y[:,0]
     dx, dy = grid_x[1]-grid_x[0], grid_y[1]-grid_y[0]
-    x_grid_limits = np.arange(grid_x[0]+dx/2,grid_x[-1]-dx/2,step=dx)
-    y_grid_limits = np.arange(grid_y[0]+dy/2,grid_y[-1]-dy/2,step=dy)
+    x_grid_limits = np.arange(grid_x[0]-dx/2,grid_x[-1]+dx/2,step=dx)
+    y_grid_limits = np.arange(grid_y[0]-dy/2,grid_y[-1]+dy/2,step=dy)
     
     if ax is None:
         fig, ax = plt.subplots(figsize=FIGURE_SIZE,constrained_layout=True)
@@ -85,8 +85,9 @@ def plot_grid(X, Y, A, ax=None, cmap='hot_r'):
         A.reshape(scan_grid_n,scan_grid_n),
         interpolation='none',
         cmap=cmap,
-        extent=[grid_x[0]-dx/2,grid_x[-1]+dx/2,
-                grid_y[0]-dy/2,grid_y[-1]+dy/2],
+        aspect='equal',
+        extent=[x_grid_limits[0],x_grid_limits[-1],
+                y_grid_limits[0],y_grid_limits[-1]],
         origin='lower',
         )
     

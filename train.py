@@ -251,8 +251,13 @@ def run(
             ckpts_folder + '/best.ckpt'
         )
 
-    print(f'Elapsed time (in seconds): {end - start:12.3f}')
+    training_time = end - start
+    print(f'Elapsed time (in seconds): {training_time:12.3f}')
     print('#'*72)
+
+    model.eval()
+    
+    return model, training_time
 
 
 if __name__ == '__main__':

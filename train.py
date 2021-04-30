@@ -93,6 +93,16 @@ def run(
         patience: maximun number of epochs without improvement of validation
             loss before early stop. Optional, default is 5.
 
+    RETURNS
+    ----------
+
+        model: trained neural network model on evaluation mode
+
+        trainer: pytorch-lightining trainer instance. Contains, for instance,
+           the losses and number of final epoch.
+
+        elapsed_time: training clock time in seconds
+
     """
     
     library_folder = os.path.dirname(os.path.realpath(__file__))
@@ -251,13 +261,13 @@ def run(
             ckpts_folder + '/best.ckpt'
         )
 
-    training_time = end - start
-    print(f'Elapsed time (in seconds): {training_time:12.3f}')
+    elapsed_time = end - start
+    print(f'Elapsed time (in seconds): {elapsed_time:12.3f}')
     print('#'*72)
 
     model.eval()
-    
-    return model, training_time
+
+    return model, trainer, elapsed_time
 
 
 if __name__ == '__main__':

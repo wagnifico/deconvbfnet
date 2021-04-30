@@ -13,9 +13,6 @@ import multiprocessing.shared_memory
 import numpy as np
 
 
-
-
-
 class SharedArr():
     """ Class used for sharing arrays when using multiprocessing
 
@@ -136,7 +133,9 @@ def split_cases(number_cases,number_workers,cumulative=False):
     if cumulative:
         cases_indexes = [np.arange(cases_list[0])]
         for n in cases_list[1:]:
-            cases_indexes.append( cases_indexes[-1][-1] + np.arange(1,n+1,dtype=int) )
+            cases_indexes.append(
+                cases_indexes[-1][-1] + np.arange(1,n+1,dtype=int)
+                )
         cases_list = cases_indexes
 
     return cases_list

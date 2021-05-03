@@ -83,7 +83,7 @@ def plot_grid(X, Y, A, ax=None, cmap='hot_r'):
     
     mappable = ax.imshow(
         A.reshape(scan_grid_n,scan_grid_n),
-        interpolation='none',
+        interpolation='antialiased',
         cmap=cmap,
         aspect='equal',
         extent=[x_grid_limits[0],x_grid_limits[-1],

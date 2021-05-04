@@ -13,8 +13,10 @@ done
 # cropping the images
 for filename in maps_*.png
 do
+    # split filename by underscores
+    filename_arr=(${filename//_/ })
     convert \
         ${filename} \
 	-crop 695x815+32+112 \
-	"cropped_${filename}"
+	"cropped_map_${filename_arr[-3]}_${filename_arr[-2]}.png"
 done

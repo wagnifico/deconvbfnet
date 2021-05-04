@@ -11,10 +11,10 @@ Convolutional neural network used to deconvolute beamforming maps.
   <tbody>
     <tr style="background-color:#a6e4f7">
       <td align="center">frequency</td>
-      <td align="center"><em>CBF</em></td>
-      <td align="center"><em>DAMAS</em></td>
-      <td align="center"><em>CLEAN-SC</em></td>
-      <td align="center"><em>CNN</em></td>
+      <td align="center"><b>CBF</b></td>
+      <td align="center"><b>DAMAS</b></td>
+      <td align="center"><b>CLEAN-SC</b></td>
+      <td align="center"><b>CNN</b></td>
       <td align="center"></td>
     </tr>
     <tr>

@@ -2,7 +2,43 @@
 
 Convolutional neural network used to deconvolute beamforming maps.
 
-![](images/sample_map_f01000Hz_CBF_withSources.png)
+<table border="1" align="center">
+  <thead>
+    <tr>
+      <th style="background-color:#82afbd" colspan="4" align="center">Example of deconvoluted map obtained with classical methods and with the convolutional neural network (CNN)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background-color:#cff0fa">
+      <td colspan="4" align="center">1 kHz</td>
+    </tr>
+    <tr>
+      <td align="center"><img alt="Conventional beamforming map, 1 kHz" src="./images/sample_map_f01000Hz_CBF_withSources.png" width="250"/></td>
+      <td align="center"><img alt="DAMAS map, 1 kHz" src="./images/sample_map_f01000Hz_DAMAS_withSources.png" width="250"/></td>
+      <td align="center"><img alt="CLEAN-SC map, 1 kHz" src="./images/sample_map_f01000Hz_CLEAN-SC_withSources.png" width="250"/></td>
+      <td align="center"><img alt="CNN map, 1 kHz" src="./images/sample_map_f01000Hz_CNN_withSources.png" width="250"/></td>
+    </tr>
+    <tr style="background-color:#cff0fa">
+      <td colspan="4" align="center">4 kHz</td>
+    </tr>
+    <tr>
+      <td align="center"><img alt="Conventional beamforming map, 4 kHz" src="./images/sample_map_f04000Hz_CBF_withSources.png" width="250"/></td>
+      <td align="center"><img alt="DAMAS map, 4 kHz" src="./images/sample_map_f04000Hz_DAMAS_withSources.png" width="250"/></td>
+      <td align="center"><img alt="CLEAN-SC map, 4 kHz" src="./images/sample_map_f04000Hz_CLEAN-SC_withSources.png" width="250"/></td>
+      <td align="center"><img alt="CNN map, 4 kHz" src="./images/sample_map_f04000Hz_CNN_withSources.png" width="250"/></td>
+    </tr>
+    <tr style="background-color:#cff0fa">
+      <td colspan="4" align="center">16 kHz</td>
+    </tr>
+    <tr>
+      <td align="center"><img alt="Conventional beamforming map, 16 kHz" src="./images/sample_map_f16000Hz_CBF_withSources.png" width="250"/></td>
+      <td align="center"><img alt="DAMAS map, 16 kHz" src="./images/sample_map_f16000Hz_DAMAS_withSources.png" width="250"/></td>
+      <td align="center"><img alt="CLEAN-SC map, 16 kHz" src="./images/sample_map_f16000Hz_CLEAN-SC_withSources.png" width="250"/></td>
+      <td align="center"><img alt="CNN map, 16 kHz" src="./images/sample_map_f16000Hz_CNN_withSources.png" width="250"/></td>
+    </tr>
+  </tbody>
+</table>
+
 
 This work is a part of the POLA3 project.
 

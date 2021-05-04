@@ -1,3 +1,4 @@
 [submodule "beamlib"]
-	path = beamlib
-	url = git@gitlab.com:daep-ia/beamlib.git
+    path = beamlib
+    branch = dev
+    url = git@gitlab.com:daep-ia/beamlib.git

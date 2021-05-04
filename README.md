@@ -2,7 +2,7 @@
 
 Convolutional neural network used to deconvolute beamforming maps.
 
-![](images/sample_comparison_Underbrink_s10_f2000Hz.png)
+![](images/sample_map_f01000Hz_CBF_withSources.png)
 
 This work is a part of the POLA3 project.
 

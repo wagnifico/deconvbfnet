@@ -1,0 +1,3 @@
+[submodule "beamlib"]
+	path = beamlib
+	url = git@gitlab.com:daep-ia/beamlib.git

@@ -10,7 +10,7 @@ Convolutional neural network used to deconvolute beamforming maps.
   </thead>
   <tbody>
     <tr style="background-color:#a6e4f7">
-      <td align="center">dzd</td>
+      <td align="center">frequency</td>
       <td align="center"><em>CBF</em></td>
       <td align="center"><em>DAMAS</em></td>
       <td align="center"><em>CLEAN-SC</em></td>

@@ -49,7 +49,7 @@ This work is a part of the POLA3 project.
 
 Wagner Gonçalves Pinto
 
-## Installation
+## Installing dependencies
 
 File `conda_env.yml` contains the list and versions of the packages used by the library.
 
@@ -59,13 +59,18 @@ To install all dependencies, one may use [conda](https://anaconda.org/):
 conda env create -f conda_env.yml --verbose
 ```
 
-## Generating the database
+## Usage
 
-Example of script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library, [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it, and must be adapted for each machine):
+Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script. Example of calls and a description of the flags are presented next.
+
+Neural network architecture is defined in [./deconvnetlib/network.py](deconvnetlib/network.py)
+
+### Generating the database
+
+Example of shell script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it - and should be adapted for each machine):
 
 ```shell
 #!/bin/bash
-
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
@@ -76,13 +81,26 @@ python "${LIB_FOLDER}/generate.py" -n=500 -min=1 -max=1 -workers=9 -filename=val
 python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=training
 ```
 
-## Training
+| flag | default | comment |
+|-|-|-|
+| `n` | `1000` | number of cases. |
+| `min` | `1` | minimun number of sources. |
+| `max` | `10` | maximun number of sources. |
+| `range` | `0` | amplitudes range in decibels relative to the stronges source. All sources have the same amplitude when range is null (default). |
+| `benchmarks` | `False` | flag to indicate to generate the signals for benchmark cases, as defined in deconvnetlib.benchmarks. If used, `min`, `max` and `range` flags are ignored. |
+| `workers` | `5` | number of processes called to generate the databse. |
+| `datafolder` | `None` | string with the path where to save the database. By default will consider subfolder `database` of current working folder. |
+| `filename` | `None` | string with the filename to be generated (without the file format). By default, a file with the frequency and number of cases will be used. |
+| `frequency` | `2000` | beamforming frequency in Hertz. |
+| `size` | `21` | scanning grid discretization. By default will generate datafor a 21 x 21 grid. |
 
-Example of script used to train the model:
+
+### Training
+
+Example of shell script used to train a model with default parameters (folder, database, etc), for 50 epochs:
 
 ```shell
 #!/bin/bash
-
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
@@ -91,15 +109,25 @@ LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```
 
-## Testing
+| flag | default | comment |
+|-|-|-|
+| `parameters` | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
+| `deterministic` | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
+| `experiment` | `test` | string with name of the experiment. To be used in name of generated folders and files. Warning: pre-existing files will be replaced. |
+| `experiment_folder` | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+| `database_folder` | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+| `database_format` | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+| `datapoints` | `0` | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
+| `epochs` | `100` | number of epochs
+| `workers` | `4` | number of CPU processes used for loading the database. |
+| `batch_size` | `500` | batch size (number of input-output pairs |
 
-Example of script used to test the trained model and to compare it to classical deconvolution algorithms.
+### Testing
 
-The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria.
+Example of shell script used to test the trained model and to compare it to classical deconvolution algorithms. The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria.
 
 ```shell
 #!/bin/bash
-
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
@@ -114,3 +142,14 @@ CUDA_VISIBLE_DEVICES= \
     -experiment_folder="./experiments/${case}" \
     2>&1 | tee "experiments/${case}/log.testing_${case}"
 ```
+
+| flag | default | comment |
+|-|-|-|
+| `parameters` | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
+| `experiment_folder` | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+| `database_folder` | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+| `database_format` | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+| `case_name` | `None` | string with the name of the case to be used as is replaced in the `database_format` attribute |
+| `array` | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
+| `grid` | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
+| `workers` | `10` | number of subprocesses used for comparing the cases

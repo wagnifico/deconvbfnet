@@ -35,7 +35,7 @@ class SingleSource(BenchmarksBase):
     def __init__(self,):
         self.name = 'SingleSource'
     
-    def generate(self,grid,z=0.0):
+    def generate(self,grid,z=1.2):
         center_index = [grid.x.size // 2, grid.y.size // 2]
         self.coordinates, self.amplitudes = [], []
         for delta_x in range(grid.x.size - center_index[0]):
@@ -57,7 +57,7 @@ class TwoSources(BenchmarksBase):
     def __init__(self,):
         self.name = 'TwoSources'
     
-    def generate(self,grid,z=0.0):
+    def generate(self,grid,z=1.2):
         center_index = [grid.x.size // 2, grid.y.size // 2]
         self.coordinates, self.amplitudes = [], []
         for delta_x in range(1,grid.x.size - center_index[0]):
@@ -82,7 +82,7 @@ class TwinSources(BenchmarksBase):
     def __init__(self,):
         self.name = 'TwinSources'
     
-    def generate(self,grid,z=0.0,distance=2):
+    def generate(self,grid,z=1.2,distance=2):
         center_index = [grid.x.size // 2, grid.y.size // 2]
         self.coordinates, self.amplitudes = [], []
         for delta_x in range(1,grid.x.size - center_index[0] - distance):
@@ -107,7 +107,7 @@ class Circular(BenchmarksBase):
     def __init__(self,):
         self.name = 'Circular'
     
-    def generate(self,grid,z=0.0):
+    def generate(self,grid,z=1.2):
         center_index = [grid.x.size // 2, grid.y.size // 2]
         max_radius = min(center_index)
         
@@ -144,7 +144,7 @@ class Line(BenchmarksBase):
     def __init__(self,):
         self.name = 'Line'
 
-    def generate(self,grid,z=0.0):
+    def generate(self,grid,z=1.2):
         center_index = [grid.x.size // 2, grid.y.size // 2]
         self.coordinates, self.amplitudes = [], []
         for delta_x in range(grid.x.size - center_index[0]):
@@ -166,7 +166,7 @@ class RotatingLine(BenchmarksBase):
     def __init__(self,):
         self.name = 'RotatingLine'
 
-    def generate(self,grid,n=10,z=0.0):
+    def generate(self,grid,n=10,z=1.2):
         
         center_index = [grid.x.size // 2, grid.y.size // 2]
         dx = grid.x[1] - grid.x[0]
@@ -218,7 +218,7 @@ class ISAE(BenchmarksBase):
     def __init__(self,):
         self.name = 'ISAE'
 
-    def generate(self,grid,z=0.0):
+    def generate(self,grid,z=1.2):
         
         # letter height, width and distance in number of grid points
         h, w, d =  7, 3, 1
@@ -281,7 +281,7 @@ if __name__ == '__main__':
     import beamlib
     
     grid = beamlib.grid.Uniform(
-        n=21,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
+        n=21,x=[-0.5,0.5],y=[-0.5,0.5],z=1.2)
 
     #for c in (SingleSource,TwoSources,TwinSources,Circular,RotatingLine,Line):
     for c in [ISAE]:

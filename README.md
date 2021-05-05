@@ -19,27 +19,27 @@ Convolutional neural network used to deconvolute beamforming maps.
     </tr>
     <tr>
       <td align="center">1 kHz</td>
-      <td align="center"><img alt="Conventional beamforming map, 1 kHz" src="./images/cropped_map_f01000Hz_CBF.png" height="200"/></td>
-      <td align="center"><img alt="DAMAS map, 1 kHz" src="./images/cropped_map_f01000Hz_DAMAS.png" height="200"/></td>
-      <td align="center"><img alt="CLEAN-SC map, 1 kHz" src="./images/cropped_map_f01000Hz_CLEAN-SC.png" height="200"/></td>
-      <td align="center"><img alt="CNN map, 1 kHz" src="./images/cropped_map_f01000Hz_CNN.png" height="200"/></td>
-      <td align="center"><img alt="colorbar, 1 kHz" src="./images/colorbar_f01000Hz.png" height="200"/></td>
+      <td align="center"><img alt="Conventional beamforming map, 1 kHz" src="./images/cropped_map_f01000Hz_CBF.png" height="180"/></td>
+      <td align="center"><img alt="DAMAS map, 1 kHz" src="./images/cropped_map_f01000Hz_DAMAS.png" height="180"/></td>
+      <td align="center"><img alt="CLEAN-SC map, 1 kHz" src="./images/cropped_map_f01000Hz_CLEAN-SC.png" height="180"/></td>
+      <td align="center"><img alt="CNN map, 1 kHz" src="./images/cropped_map_f01000Hz_CNN.png" height="180"/></td>
+      <td align="center"><img alt="colorbar, 1 kHz" src="./images/colorbar_f01000Hz.png" height="180"/></td>
     </tr>
     <tr>
       <td align="center">4 kHz</td>
-      <td align="center"><img alt="Conventional beamforming map, 4 kHz" src="./images/cropped_map_f04000Hz_CBF.png" height="200"/></td>
-      <td align="center"><img alt="DAMAS map, 4 kHz" src="./images/cropped_map_f04000Hz_DAMAS.png" height="200"/></td>
-      <td align="center"><img alt="CLEAN-SC map, 4 kHz" src="./images/cropped_map_f04000Hz_CLEAN-SC.png" height="200"/></td>
-      <td align="center"><img alt="CNN map, 4 kHz" src="./images/cropped_map_f04000Hz_CNN.png" height="200"/></td>
-      <td align="center"><img alt="colorbar, 4 kHz" src="./images/colorbar_f04000Hz.png" height="200"/></td>
+      <td align="center"><img alt="Conventional beamforming map, 4 kHz" src="./images/cropped_map_f04000Hz_CBF.png" height="180"/></td>
+      <td align="center"><img alt="DAMAS map, 4 kHz" src="./images/cropped_map_f04000Hz_DAMAS.png" height="180"/></td>
+      <td align="center"><img alt="CLEAN-SC map, 4 kHz" src="./images/cropped_map_f04000Hz_CLEAN-SC.png" height="180"/></td>
+      <td align="center"><img alt="CNN map, 4 kHz" src="./images/cropped_map_f04000Hz_CNN.png" height="180"/></td>
+      <td align="center"><img alt="colorbar, 4 kHz" src="./images/colorbar_f04000Hz.png" height="180"/></td>
     </tr>
     <tr>
       <td align="center">16 kHz</td>
-      <td align="center"><img alt="Conventional beamforming map, 16 kHz" src="./images/cropped_map_f16000Hz_CBF.png" height="200"/></td>
-      <td align="center"><img alt="DAMAS map, 16 kHz" src="./images/cropped_map_f16000Hz_DAMAS.png" height="200"/></td>
-      <td align="center"><img alt="CLEAN-SC map, 16 kHz" src="./images/cropped_map_f16000Hz_CLEAN-SC.png" height="200"/></td>
-      <td align="center"><img alt="CNN map, 16 kHz" src="./images/cropped_map_f16000Hz_CNN.png" height="200"/></td>
-      <td align="center"><img alt="colorbar, 16 kHz" src="./images/colorbar_f16000Hz.png" height="200"/></td>
+      <td align="center"><img alt="Conventional beamforming map, 16 kHz" src="./images/cropped_map_f16000Hz_CBF.png" height="180"/></td>
+      <td align="center"><img alt="DAMAS map, 16 kHz" src="./images/cropped_map_f16000Hz_DAMAS.png" height="180"/></td>
+      <td align="center"><img alt="CLEAN-SC map, 16 kHz" src="./images/cropped_map_f16000Hz_CLEAN-SC.png" height="180"/></td>
+      <td align="center"><img alt="CNN map, 16 kHz" src="./images/cropped_map_f16000Hz_CNN.png" height="180"/></td>
+      <td align="center"><img alt="colorbar, 16 kHz" src="./images/colorbar_f16000Hz.png" height="180"/></td>
     </tr>
   </tbody>
 </table>

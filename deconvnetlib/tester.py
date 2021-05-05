@@ -26,6 +26,8 @@ import beamlib.beamlib as beamlib
 def check_glob(func):
     """ Decorator to check if given filename is a glob expression 
     
+    In the case of a glob, loops the function call to all available files.
+    
     TODO: make it more general and move it to tools
     
     """
@@ -39,7 +41,8 @@ def check_glob(func):
             case_name = args[0]
         
         base_name = self.database_format.replace(r'{:}','')
-        expr = self.database_folder + '/' + self.database_format.format(case_name)
+        expr = self.database_folder + '/' + \
+               self.database_format.format(case_name)
         
         list_cases = glob.glob(expr)
         results = []
@@ -56,6 +59,28 @@ class Tester():
     
     def __init__(self,parameters,experiment_folder=None,
              database_folder=None,database_format=None):
+        """ Class used to test the trained model
+        
+        ----------
+        ARGUMENTS
+        
+            parameters: dictionary or path to the file containing the neural
+                netwotk model paramerters. By default (None), reads the
+                `parameters.yaml` file available in the experiments folder.
+        
+            experiment_folder: path to the experiment. By default (None),
+                 considers the experiment folder as the directory where the
+                 script was called
+        
+            database_folder: string with the path where to save the database.
+                Optional, default (None) will consider subfolder `database`
+                of current working folder.
+            
+            database_format: string with the format of the files with
+                the database. Optional, default (None) considers default file
+                format.
+        
+        """
         
         if database_folder is None: database_folder = './database/'
         if database_format is None: database_format = '{:}.npz'

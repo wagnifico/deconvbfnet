@@ -2,10 +2,63 @@
 # -*- coding: utf-8 -*-
 """
 
-Generating a database with source map with the sources amplitudes
-and classical beamforming mapping. It also exports the CSM arrays in order
+Database generation script
+
+Produces a database (*.npz file) with source map with the sources amplitudes
+and classical beamforming map. It also exports the CSM arrays in order
 to allow a compatison with other beamforming/deconvolution methods.
 
+Antenna and source options are hardcoded here and on deconvnetlib.generator
+
+----------
+Flags:
+    
+    -n: number of cases. Default is 1000.
+    
+    -min: minimun number of sources. Default is 1.
+    
+    -max: maximun number of sources. Default is 10.
+    
+    -range: amplitudes range in decibels relative to the stronges source.
+        All sources  have the same amplitude when range is null (default)
+    
+    -benchmarks: flag to indicate to generate the signals for benchmark cases,
+        as defined in deconvnetlib.benchmarks. If used, `min`, `max` and
+        `range` flags are ignored.
+    
+    -workers: number of processes called to generate the databse.
+        Default is 5.
+    
+    -datafolder: string with the path where to save the database.
+        Optional, default (None) will consider subfolder `database` of
+        current working folder.
+    
+    -filename: string with the filename to be generated (without the file
+        format). If None (default) a file with the frequency and number of
+        cases will be used.
+    
+    -frequency: beamforming frequency in Herts. Default is 2000.
+    
+    -size: scanning grid discretization. Default (21( will generate data
+        for a 21 x 21 grid.
+
+----------
+Example:
+    
+    Command to produce a database file `data_test_3kHz.npz` with 100 cases,
+    with 1 to 4 random sources of equal amplitude, at frequence 3 kHz,
+    grid 10 x 10, on folder './database_small':
+        
+        ```
+        python generate.py \
+            -n=100 \
+            -min=1 -max=4 \
+            -datafolder='./database_small' \
+            -filename='data_test_3kHz' \
+            -frequency=3000 \
+            -size=10
+        ```
+        
 """
 
 import os

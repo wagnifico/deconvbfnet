@@ -4,6 +4,49 @@
 
 Testing script
 
+----------
+Flags:
+    
+    -parameters: path to the file containing the model paramerters.
+        By default (None), considers the `parameters.yaml` available in
+        the experiments folder.
+    
+    -experiment_folder: path to the experiment. By default (None), considers
+        the experiment folder as the directory where the script was called
+    
+    -database_folder: string with the path where to read the database. 
+        Optional, default (None) will consider subfolder `database` of
+        current working folder.
+    
+    -database_format: string with the format of the files with the database.
+        Name of the file may include information such as the frequency.
+        Optional, default (None) considers default file format.
+    
+    -case_name: string with the name of the case to be used as is
+        replaced in the `database_format` attribute
+    
+    -array: filename with the array. Default (None) reads the file
+        `array.xml` in the database folder.
+    
+    -grid: filename with the scanning grid. Default (None) reads the file
+        `grid.xml` in the database folder.
+    
+    -workers: number of subprocesses used for comparing the cases
+    
+----------
+Example:
+    
+    To test a model stored in folder './test', for a database file named
+    './database/random_2kHz.npz', using default parameters, array and grid
+    files:
+        
+        ```
+        python test.py \
+            -experiment_folder='./test' \
+            -case_name='random' \
+            -database_format='{:}_2kHz.npz'
+        ```
+
 """
 
 import argparse

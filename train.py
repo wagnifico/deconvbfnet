@@ -4,6 +4,8 @@
 
 Training script
 
+Flags are as definied in function run.
+
 """
 
 import os

@@ -4,7 +4,10 @@
 
 Classes and functions for creating a database of source and beamforming maps.
 
-It uses Beamlib implementations of the deconvolution methods
+It uses Beamlib's implementations of the beamforming algorithms to calculate
+the classical beamforming map (input of the neural network) and the
+cross-spectral matrix (CSM), later used to compare the neural network
+results with classical deconvolution methods.
 
 """
 
@@ -16,16 +19,41 @@ import numpy as np
 import deconvnetlib
 import beamlib.beamlib as beamlib
 
+
 class Generator():
-    """ Class used to generate a database
-    """
+    
     def __init__(self,database_folder=None,typ='uncoherent',
                  grid=None,array=None,size=21,
                  c0=343):
-        """
+        """ Class used to generate a database
         
+        Default parameters will produce a database corresponding to 
+        uncoherent sources placed on a 21 x 21 scanning grid. Signals will be
+        generated for an Underbrink array of 65 microphones with diameter
+        of 1.0m, placed 1.2 meters away from the focal plan.
         
-        if not defined, exports a xml file
+        ----------
+        ARGUMENTS
+        
+            database_folder: string with the path where to save the database.
+                Optional, default (None) will consider subfolder `database`
+                of current working folder.
+            
+            type: type of sources. Only 'tonal' and 'uncoherence' monopoles
+                are available
+            
+            grid: scanning grid. Either an instance of a Beamlib's grid object
+                or a path to a `grid.xml` file. Creates an uniform grid by
+                default (None).
+            
+            array: microphone arra. Either an instance of a Beamlib's array
+                object or a path to an `array.xml` file. Creates an
+                Underbrink array by default (None).
+            
+            size: integer with dicretization of the scanning grid.
+                Default is 21 by 21 (uniform, square grid).
+            
+            c0: sound speed in m/s. Optional, default is 343 m/s.
         
         """
         
@@ -35,7 +63,7 @@ class Generator():
             # uniform square mesh, from -0.5 to 0.5 with `size` points on
             # each side
             grid = beamlib.grid.Uniform(
-                n=size,x=[-0.5,0.5],y=[-0.5,0.5],z=0.0)
+                n=size,x=[-0.5,0.5],y=[-0.5,0.5],z=1.2)
             # export scanning grid in xml format`
             grid.export(f'{self.database_folder}/grid.xml')
         self.grid = grid
@@ -45,7 +73,7 @@ class Generator():
             # the focal plan
             array = beamlib.arrays.Underbrink(
                 Na=8, Nm=8, v=5*np.pi/16, r0=0.1, rmax=0.5,
-                array_center=[0,0], z=1.2, center_mic=True,
+                array_center=[0,0], z=0.0, center_mic=True,
                 )
             # export array in xml format
             array.export(f'{self.database_folder}/array.xml')
@@ -69,6 +97,7 @@ class Generator():
         
     def random(self,filename,number_cases,range_number,range_level,
                frequency=2000,workers=5):
+        """ Generate a database with randomly placed sources """
         
         frequency = int(frequency)
 
@@ -120,6 +149,7 @@ class Generator():
     
     
     def fixed(self,filename,coordinates,amplitudes,frequency=2000,workers=5,):
+        """ Generate a database with arbitrarly placed sources """
         
         frequency = int(frequency)
 
@@ -270,10 +300,6 @@ def _calc_random(n_cases,range_number,range_level,
     return cases
 
 
-
-
-
-
 def _calc_list(sources,frequency,beamformer,grid,signal_generator):
     """ Calculate input/output maps for a predefined list of sources
     
@@ -309,7 +335,8 @@ def _calc_list(sources,frequency,beamformer,grid,signal_generator):
     n_cases = len(coordinates)
     
     cases = []
-    for index_case, (case_sources, case_amplitudes) in enumerate(zip(coordinates,amplitudes)):
+    for index_case, (case_sources, case_amplitudes) in enumerate(
+            zip(coordinates,amplitudes)):
         
         source_map = np.zeros((number_scan_points))
         

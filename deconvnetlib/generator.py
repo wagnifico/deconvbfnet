@@ -61,7 +61,7 @@ class Generator():
         
         if grid is None:
             # uniform square mesh, from -0.5 to 0.5 with `size` points on
-            # each side
+            # each side, placed at 1.2 meters from the focal antenna
             grid = beamlib.grid.Uniform(
                 n=size,x=[-0.5,0.5],y=[-0.5,0.5],z=1.2)
             # export scanning grid in xml format`
@@ -69,8 +69,7 @@ class Generator():
         self.grid = grid
     
         if array is None:
-            # Underbrink with 65 microphones, placed at 1.2 meters from
-            # the focal plan
+            # Underbrink with 65 microphones
             array = beamlib.arrays.Underbrink(
                 Na=8, Nm=8, v=5*np.pi/16, r0=0.1, rmax=0.5,
                 array_center=[0,0], z=0.0, center_mic=True,
@@ -78,7 +77,6 @@ class Generator():
             # export array in xml format
             array.export(f'{self.database_folder}/array.xml')
         self.array = array
-        
         
         if typ == 'uncoherent':
             self.signal_generator = beamlib.signal.UncoherentMonopole(

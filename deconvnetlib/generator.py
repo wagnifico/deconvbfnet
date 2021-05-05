@@ -80,13 +80,13 @@ class Generator():
         
         if typ == 'uncoherent':
             self.signal_generator = beamlib.signal.UncoherentMonopole(
-                array=array,sources=[[0,0,0]],
+                array=array,sources=[grid.coordinates[0,:]],
                 c0=c0,amplitudes=1.0,
                 )
         elif typ == 'tonal':
             self.signal_generator = beamlib.signal.TonalMonopole(
                 array=array,
-                sources=[[0,0,0]],
+                sources=[grid.coordinates[0,:]],
                 frequencies=2000,
                 )
         else:

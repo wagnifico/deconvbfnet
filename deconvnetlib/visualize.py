@@ -19,6 +19,7 @@ import beamlib.beamlib as beamlib
 FIGURE_SIZE=(8/2.54,6/2.54)
 FIGURE_SIZE_LARGE=(16/2.54,5/2.54)
 
+
 def plot_convergence(epochs,train_loss,val_loss):
     """ Creating a plot with the convergence
     """

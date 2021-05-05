@@ -97,7 +97,7 @@ python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=tr
 
 ### Training
 
-Example of script used to train the model with default parameters, 50 epochs:
+Example of script used to train a model with default parameters (folder, database, etc), for 50 epochs:
 
 ```shell
 #!/bin/bash

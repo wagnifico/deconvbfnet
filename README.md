@@ -119,10 +119,10 @@ CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 | experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
 | database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
 | database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
-| datapoints | 0 | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
-| epochs | 100 | number of epochs
-| workers | 4 | number of CPU processes used for loading the database. |
-| batch_size | 500 | batch size (number of input-output pairs |
+| datapoints | `0` | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
+| epochs | `100` | number of epochs
+| workers | `4` | number of CPU processes used for loading the database. |
+| batch_size | `500` | batch size (number of input-output pairs |
 
 ### Testing
 
@@ -157,4 +157,4 @@ CUDA_VISIBLE_DEVICES= \
 | case_name | `None` | string with the name of the case to be used as is replaced in the `database_format` attribute |
 | array | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
 | grid | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
-| workers | 10 | number of subprocesses used for comparing the cases
+| workers | `10` | number of subprocesses used for comparing the cases

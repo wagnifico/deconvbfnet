@@ -53,7 +53,7 @@ Wagner Gonçalves Pinto
 
 Due to the presence of a git-submodule, one must add the recursive flag when cloning the repository:
 
-```
+```shell
 git clone git@gitlab.com:daep-ia/deconvnet.git --recursive
 ```
 

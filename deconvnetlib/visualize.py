@@ -13,7 +13,7 @@ matplotlib.use('Agg') # backend only
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 
-import beamlib
+import beamlib.beamlib as beamlib
 
 
 FIGURE_SIZE=(8/2.54,6/2.54)
@@ -72,7 +72,7 @@ def plot_grid(X, Y, A, ax=None, cmap='hot_r'):
     """
     
     grid_x, grid_y = X[0,:], Y[:,0]
-    fig, ax, mappable = beamlib.beamlib.visualize.surface.plot_grid(
+    fig, ax, mappable = beamlib.visualize.surface.plot_grid(
         x=grid_x, y=grid_y, Z=A, ax=ax, cmap=cmap, rasterized=False)
     
     return fig, ax, mappable

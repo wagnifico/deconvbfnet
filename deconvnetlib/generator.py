@@ -8,22 +8,13 @@ It uses Beamlib implementations of the deconvolution methods
 
 """
 
-import os
-import sys
 import functools
 import multiprocessing
 
 import numpy as np
 
-try:
-    sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
-    import beamlib
-    beamlib.check_version()
-except(KeyError):
-    print('Beamlib not found, some features will not work')
-    
 import deconvnetlib
-
+import beamlib.beamlib as beamlib
 
 class Generator():
     """ Class used to generate a database

@@ -21,9 +21,10 @@ import torch
 import matplotlib.pyplot as plt
 
 import importlib
-if importlib.find_loader('beamlib') is not None:
-    import beamlib
-else:
+try:
+    if importlib.find_loader('beamlib') is not None:
+        import beamlib
+except(ImportError):
     try:
         sys.path.append(os.environ['BEAMLIB_LIB_FOLDER'])
         import beamlib

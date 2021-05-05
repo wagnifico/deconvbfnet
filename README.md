@@ -59,7 +59,7 @@ To install all dependencies, one may use [conda](https://anaconda.org/):
 conda env create -f conda_env.yml --verbose
 ```
 
-## Use?
+## Usage
 
 Main scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing databsae generation, neural network training and testing from a bash script.
 
@@ -82,10 +82,7 @@ python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=tr
 
 ### Training
 
-Flags:
-
-
-Example of script used to train the model:
+Example of script used to train the model with default parameters, 50 epochs:
 
 ```shell
 #!/bin/bash
@@ -136,3 +133,14 @@ CUDA_VISIBLE_DEVICES= \
     -experiment_folder="./experiments/${case}" \
     2>&1 | tee "experiments/${case}/log.testing_${case}"
 ```
+
+| flag | default | comment |
+|-|-|-|
+| parameters | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
+| experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+| database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+| database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+| case_name | `None` | string with the name of the case to be used as is replaced in the `database_format` attribute |
+| array | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
+| grid | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
+| workers | 10 | number of subprocesses used for comparing the cases

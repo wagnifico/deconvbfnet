@@ -61,15 +61,15 @@ conda env create -f conda_env.yml --verbose
 
 ## Generating the database
 
-Example of script used to generate a database (system environment variables `LIB_FOLDER` and `BEAMLIB_LIB_FOLDER` indicate the path to this library and to the [Beamlib library](https://gitlab.com/daep-ia/beamlib), and must be adapted for each machine):
+Example of script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library, [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it, and must be adapted for each machine):
 
 ```shell
 #!/bin/bash
 
+. "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
-export BEAMLIB_LIB_FOLDER="${HOME}/dev/beamforming/beamlib"
 
 python "${LIB_FOLDER}/generate.py" \
     -n=100 -min=1 -max=1 -workers=9 -filename=testing
@@ -86,6 +86,7 @@ Example of script used to train the model:
 ```shell
 #!/bin/bash
 
+. "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"

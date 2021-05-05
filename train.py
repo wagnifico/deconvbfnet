@@ -39,7 +39,7 @@ def run(
     experiment='test',experiment_folder=None,
     database_folder=None,database_format=None,datapoints=0,
     epochs=100,deterministic=False,
-    num_workers=4,batch_size=500,period=None,
+    workers=4,batch_size=500,period=None,
     learning_rate=1e-3,patience=5,
     ):
     """ Set the neural network and perfoms the training
@@ -80,11 +80,11 @@ def run(
             feature, not available for all functions. Optional, default
             is False.
 
-        num_workers: number of processes used for database.
+        workers: number of CPU processes used for loading the database.
             Optional, default is 4.
 
-        batch_size: batch size (number of processes input-output pairs
-            considered simultaneously). Optional, default is 500.
+        batch_size: batch size (number of input-output pairs considered 
+            simultaneously). Optional, default is 500.
         
         period: interval (number of epochs) between checkpoints. Optional, if
             not given, 1/10 of the maximun number of epochs is used
@@ -169,7 +169,7 @@ def run(
     for folder in [experiment_folder,figs_folder,results_folder,ckpts_folder]:
         os.makedirs(folder, exist_ok=True)
 
-    loader_dict = dict(num_workers=num_workers,batch_size=batch_size)
+    loader_dict = dict(num_workers=workers,batch_size=batch_size)
 
     if database_format is None: database_format = r'{:}.npy'
 
@@ -283,7 +283,7 @@ if __name__ == '__main__':
     parser.add_argument('-database_format',default=None)
     parser.add_argument('-datapoints',default=0,type=int)
     parser.add_argument('-epochs',default=100,type=int)
-    parser.add_argument('-num_workers',default=4,type=int)
+    parser.add_argument('-workers',default=4,type=int)
     parser.add_argument('-batch_size',default=500,type=int)
 
     args = vars(parser.parse_args())

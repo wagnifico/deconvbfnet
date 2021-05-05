@@ -20,7 +20,7 @@ Flags:
     -max: maximun number of sources. Default is 10.
     
     -range: amplitudes range in decibels relative to the stronges source.
-        All sources  have the same amplitude when range is null (default)
+        All sources  have the same amplitude when range is null (default).
     
     -benchmarks: flag to indicate to generate the signals for benchmark cases,
         as defined in deconvnetlib.benchmarks. If used, `min`, `max` and
@@ -37,9 +37,9 @@ Flags:
         format). If None (default) a file with the frequency and number of
         cases will be used.
     
-    -frequency: beamforming frequency in Herts. Default is 2000.
+    -frequency: beamforming frequency in Hertz. Default is 2000.
     
-    -size: scanning grid discretization. Default (21( will generate data
+    -size: scanning grid discretization. Default (21) will generate data
         for a 21 x 21 grid.
 
 ----------

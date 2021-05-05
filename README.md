@@ -83,16 +83,16 @@ python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=tr
 
 | flag | default | comment |
 |-|-|-|
-| n | `1000` | number of cases. |
-| min | `1` | minimun number of sources. |
-| max | `10` | maximun number of sources. |
-| range | `0` | amplitudes range in decibels relative to the stronges source. All sources have the same amplitude when range is null (default). |
-| benchmarks | `False` | flag to indicate to generate the signals for benchmark cases, as defined in deconvnetlib.benchmarks. If used, `min`, `max` and `range` flags are ignored. |
-| workers | `5` | number of processes called to generate the databse. |
-| datafolder | `None` | string with the path where to save the database. By default will consider subfolder `database` of current working folder. |
-| filename | `None` | string with the filename to be generated (without the file format). By default, a file with the frequency and number of cases will be used. |
-| frequency | `2000` | beamforming frequency in Hertz. |
-| size | `21` | scanning grid discretization. By default will generate datafor a 21 x 21 grid. |
+| `n` | `1000` | number of cases. |
+| `min` | `1` | minimun number of sources. |
+| `max` | `10` | maximun number of sources. |
+| `range` | `0` | amplitudes range in decibels relative to the stronges source. All sources have the same amplitude when range is null (default). |
+| `benchmarks` | `False` | flag to indicate to generate the signals for benchmark cases, as defined in deconvnetlib.benchmarks. If used, `min`, `max` and `range` flags are ignored. |
+| `workers` | `5` | number of processes called to generate the databse. |
+| `datafolder` | `None` | string with the path where to save the database. By default will consider subfolder `database` of current working folder. |
+| `filename` | `None` | string with the filename to be generated (without the file format). By default, a file with the frequency and number of cases will be used. |
+| `frequency` | `2000` | beamforming frequency in Hertz. |
+| `size` | `21` | scanning grid discretization. By default will generate datafor a 21 x 21 grid. |
 
 
 ### Training
@@ -111,16 +111,16 @@ CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 
 | flag | default | comment |
 |-|-|-|
-| parameters | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
-| deterministic | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
-| experiment | `test` | string with name of the experiment. To be used in name of generated folders and files. Warning: pre-existing files will be replaced. |
-| experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
-| database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
-| database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
-| datapoints | `0` | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
-| epochs | `100` | number of epochs
-| workers | `4` | number of CPU processes used for loading the database. |
-| batch_size | `500` | batch size (number of input-output pairs |
+| `parameters` | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
+| `deterministic` | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
+| `experiment` | `test` | string with name of the experiment. To be used in name of generated folders and files. Warning: pre-existing files will be replaced. |
+| `experiment_folder` | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+| `database_folder` | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+| `database_format` | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+| `datapoints` | `0` | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
+| `epochs` | `100` | number of epochs
+| `workers` | `4` | number of CPU processes used for loading the database. |
+| `batch_size` | `500` | batch size (number of input-output pairs |
 
 ### Testing
 
@@ -147,11 +147,11 @@ CUDA_VISIBLE_DEVICES= \
 
 | flag | default | comment |
 |-|-|-|
-| parameters | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
-| experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
-| database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
-| database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
-| case_name | `None` | string with the name of the case to be used as is replaced in the `database_format` attribute |
-| array | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
-| grid | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
-| workers | `10` | number of subprocesses used for comparing the cases
+| `parameters` | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
+| `experiment_folder` | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+| `database_folder` | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+| `database_format` | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+| `case_name` | `None` | string with the name of the case to be used as is replaced in the `database_format` attribute |
+| `array` | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
+| `grid` | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
+| `workers` | `10` | number of subprocesses used for comparing the cases

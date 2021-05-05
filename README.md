@@ -71,7 +71,6 @@ Example of script used to generate a database (system environment variables `LIB
 
 ```shell
 #!/bin/bash
-
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
@@ -102,7 +101,6 @@ Example of script used to train the model with default parameters, 50 epochs:
 
 ```shell
 #!/bin/bash
-
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
@@ -132,7 +130,6 @@ The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, an
 
 ```shell
 #!/bin/bash
-
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 

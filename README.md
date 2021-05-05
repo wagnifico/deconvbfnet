@@ -71,12 +71,9 @@ conda activate deconvnet
 
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 
-python "${LIB_FOLDER}/generate.py" \
-    -n=100 -min=1 -max=1 -workers=9 -filename=testing
-python "${LIB_FOLDER}/generate.py" \
-    -n=500 -min=1 -max=1 -workers=9 -filename=validation
-python "${LIB_FOLDER}/generate.py" \
-    -n=1000 -min=1 -max=1 -workers=9 -filename=training
+python "${LIB_FOLDER}/generate.py" -n=100 -min=1 -max=1 -workers=9 -filename=testing
+python "${LIB_FOLDER}/generate.py" -n=500 -min=1 -max=1 -workers=9 -filename=validation
+python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=training
 ```
 
 ## Training
@@ -92,4 +89,28 @@ conda activate deconvnet
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
+```
+
+## Testing
+
+Example of script used to test the trained model and to compare it to classical deconvolution algorithms.
+
+The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria.
+
+```shell
+#!/bin/bash
+
+. "${HOME}/anaconda3/etc/profile.d/conda.sh"
+conda activate deconvnet
+
+LIB_FOLDER='/home/daep/w.goncalves/dev/deeplearning/deconvnet'
+case='test'
+# force it to be done in CPU, even if GPU is available
+CUDA_VISIBLE_DEVICES= \
+    python "${LIB_FOLDER}/test.py" \
+    -parameters="./experiments/${case}/parameters.yaml" \
+    -case_name="testing" \
+    -database_format='{:}_f02000Hz.npz' \
+    -experiment_folder="./experiments/${case}" \
+    2>&1 | tee "experiments/${case}/log.testing_${case}"
 ```

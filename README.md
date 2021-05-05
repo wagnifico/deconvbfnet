@@ -57,9 +57,9 @@ Due to the presence of a git-submodule, one must add the recursive flag when clo
 git clone git@gitlab.com:daep-ia/deconvnet.git --recursive
 ```
 
-Neural network is implemented using frameworks [PyTorch](https://pytorch.org/) (version 1.8.0) and [PyTorch Lightning](https://www.pytorchlightning.ai/) (1.2.4).
+It is also possible to get the sub-module after cloning the main repository: `git submodule update --init`
 
-File `conda_env.yml` contains the list and versions of the packages used by the library.
+Neural network is implemented using frameworks [PyTorch](https://pytorch.org/) (version 1.8.0) and [PyTorch Lightning](https://www.pytorchlightning.ai/) (1.2.4). File `conda_env.yml` contains the list and versions of the packages used by the library.
 
 To install all dependencies, one may use [conda](https://anaconda.org/):
 

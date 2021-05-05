@@ -61,13 +61,13 @@ conda env create -f conda_env.yml --verbose
 
 ## Usage
 
-Neural network architecture is defined in [./deconvnetlib/network.py](deconvnetlib/network.py).
+Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script. Example of calls and a description of the flags are presented next.
 
-Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script.
+Neural network architecture is defined in [./deconvnetlib/network.py](deconvnetlib/network.py)
 
 ### Generating the database
 
-Example of script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library, [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it, and must be adapted for each machine):
+Example of script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it - and should be adapted for each machine):
 
 ```shell
 #!/bin/bash
@@ -111,20 +111,18 @@ LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```
 
-Flags:
-
 | flag | default | comment |
 |-|-|-|
 | parameters | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
 | deterministic | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
 | experiment | `test` | string with name of the experiment. To be used in name of generated folders and files. Warning: pre-existing files will be replaced. |
-|experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
-|database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
-|database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
-|datapoints| 0 | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
-|epochs| 100 | number of epochs
-num_workers | 4 | number of CPU processes used for loading the database. |
-batch_size | 500 | batch size (number of input-output pairs |
+| experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+| database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+| database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+| datapoints | 0 | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
+| epochs | 100 | number of epochs
+| workers | 4 | number of CPU processes used for loading the database. |
+| batch_size | 500 | batch size (number of input-output pairs |
 
 ### Testing
 

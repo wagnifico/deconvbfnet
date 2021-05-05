@@ -67,7 +67,7 @@ Neural network architecture is defined in [./deconvnetlib/network.py](deconvnetl
 
 ### Generating the database
 
-Example of script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it - and should be adapted for each machine):
+Example of shell script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it - and should be adapted for each machine):
 
 ```shell
 #!/bin/bash
@@ -97,7 +97,7 @@ python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=tr
 
 ### Training
 
-Example of script used to train a model with default parameters (folder, database, etc), for 50 epochs:
+Example of shell script used to train a model with default parameters (folder, database, etc), for 50 epochs:
 
 ```shell
 #!/bin/bash
@@ -124,9 +124,7 @@ CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 
 ### Testing
 
-Example of script used to test the trained model and to compare it to classical deconvolution algorithms.
-
-The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria.
+Example of shell script used to test the trained model and to compare it to classical deconvolution algorithms. The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria.
 
 ```shell
 #!/bin/bash

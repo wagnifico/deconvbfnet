@@ -80,6 +80,20 @@ python "${LIB_FOLDER}/generate.py" -n=500 -min=1 -max=1 -workers=9 -filename=val
 python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=training
 ```
 
+| flag | default | comment |
+|-|-|-|
+| n | `1000` | number of cases. |
+| min | `1` | minimun number of sources. |
+| max | `10` | maximun number of sources. |
+| range | `0` | amplitudes range in decibels relative to the stronges source. All sources have the same amplitude when range is null (default). |
+| benchmarks | `False` | flag to indicate to generate the signals for benchmark cases, as defined in deconvnetlib.benchmarks. If used, `min`, `max` and `range` flags are ignored. |
+| workers | `5` | number of processes called to generate the databse. |
+| datafolder | `None` | string with the path where to save the database. By default will consider subfolder `database` of current working folder. |
+| filename | `None` | string with the filename to be generated (without the file format). By default, a file with the frequency and number of cases will be used. |
+| frequency | `2000` | beamforming frequency in Hertz. |
+| size | `21` | scanning grid discretization. By default will generate datafor a 21 x 21 grid. |
+
+
 ### Training
 
 Example of script used to train the model with default parameters, 50 epochs:
@@ -98,7 +112,7 @@ CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 Flags:
 
 | flag | default | comment |
-| ---      |  ------  |----------|
+|-|-|-|
 | parameters | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
 | deterministic | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
 | experiment | `test` | string with name of the experiment. To be used in name of generated folders and files. Warning: pre-existing files will be replaced. |

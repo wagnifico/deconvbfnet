@@ -61,7 +61,9 @@ conda env create -f conda_env.yml --verbose
 
 ## Usage
 
-Main scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing databsae generation, neural network training and testing from a bash script.
+Neural network architecture is defined in [./deconvnetlib/network.py](deconvnetlib/network.py).
+
+Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script.
 
 ### Generating the database
 

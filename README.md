@@ -59,7 +59,7 @@ To install all dependencies, one may use [conda](https://anaconda.org/):
 conda env create -f conda_env.yml --verbose
 ```
 
-## Installing dependencies
+## Use?
 
 Main scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing databsae generation, neural network training and testing from a bash script.
 
@@ -84,6 +84,7 @@ python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=tr
 
 Flags:
 
+
 Example of script used to train the model:
 
 ```shell
@@ -96,6 +97,21 @@ LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```
+
+Flags:
+
+| flag | default | comment |
+| ---      |  ------  |----------|
+| parameters | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
+| deterministic | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
+| experiment | `test` | string with name of the experiment. To be used in name of generated folders and files. Warning: pre-existing files will be replaced. |
+|experiment_folder | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|
+|database_folder | `None` | string with the path where to read the database. Default will consider subfolder `database` of current working folder. |
+|database_format | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
+|datapoints| 0 | number of datapoints to consider during training. If this value is smaller than the number of datapoints available, a random subset is selected. Number of datapoints used on validation are fixed to 20% of those used in training. Default uses all the number of datapoints available |
+|epochs| 100 | number of epochs
+num_workers | 4 | number of CPU processes used for loading the database. |
+batch_size | 500 | batch size (number of input-output pairs |
 
 ### Testing
 

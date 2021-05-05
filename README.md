@@ -49,7 +49,7 @@ This work is a part of the POLA3 project.
 
 Wagner Gonçalves Pinto
 
-## Installation
+## Installing dependencies
 
 File `conda_env.yml` contains the list and versions of the packages used by the library.
 
@@ -59,7 +59,11 @@ To install all dependencies, one may use [conda](https://anaconda.org/):
 conda env create -f conda_env.yml --verbose
 ```
 
-## Generating the database
+## Installing dependencies
+
+Main scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing databsae generation, neural network training and testing from a bash script.
+
+### Generating the database
 
 Example of script used to generate a database (system environment variables `LIB_FOLDER` indicates the path to this library, [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it, and must be adapted for each machine):
 
@@ -76,7 +80,9 @@ python "${LIB_FOLDER}/generate.py" -n=500 -min=1 -max=1 -workers=9 -filename=val
 python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=training
 ```
 
-## Training
+### Training
+
+Flags:
 
 Example of script used to train the model:
 
@@ -91,7 +97,7 @@ LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```
 
-## Testing
+### Testing
 
 Example of script used to test the trained model and to compare it to classical deconvolution algorithms.
 

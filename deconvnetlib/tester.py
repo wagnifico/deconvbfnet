@@ -126,11 +126,11 @@ class Tester():
                 
             array: microphone array for the analysis. It can be either a
                 filename or an instance of the Array class. Optional, by
-                default (None) reads the file `grid.xml` in the database folder.
+                default (None) reads the file `array.xml` in the database folder.
                 
             grid: grid for the analysis. It can be either a filename or an
                 instance of the Grid class. Optional, by default (None) 
-                reads the file `array.xml` in the database folder.
+                reads the file `grid.xml` in the database folder.
                 
             frequency: beamforming frequency in Hertz. Optional, default is
                 2000 Hz.

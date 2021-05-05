@@ -3,11 +3,10 @@
 # Sample shell file for creating a multi-frequency database
 #
 
-source ${HOME}/commands/source_conda_initialize.sh
+. "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
-export BEAMLIB_LIB_FOLDER="${HOME}/dev/beamforming/beamlib"
 
 database_name='Underbrink65_z120cm_Uncoherent_1to10'
 workers=20

@@ -281,6 +281,7 @@ if __name__ == '__main__':
     parser.add_argument('-experiment_folder',default=None)
     parser.add_argument('-database_folder',default=None)
     parser.add_argument('-database_format',default=None)
+    parser.add_argument('-datapoints',default=0,type=int)
     parser.add_argument('-epochs',default=100,type=int)
     parser.add_argument('-num_workers',default=4,type=int)
     parser.add_argument('-batch_size',default=500,type=int)

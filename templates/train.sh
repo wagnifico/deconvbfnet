@@ -3,13 +3,12 @@
 # Sample shell file for training a model
 #
 
-source ${HOME}/commands/source_conda_initialize.sh
+. "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvnet
 
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
-export BEAMLIB_LIB_FOLDER="${HOME}/dev/beamforming/beamlib"
 
-database_name='Underbrink65_z1.2m_Uncoherent_1to0'
+database_name='Underbrink65_z120cm_Uncoherent_1to10'
 workers=20
 
 case='test'

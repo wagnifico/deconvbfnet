@@ -104,7 +104,7 @@ if __name__ == '__main__':
     range_level = abs(args.range)
     
     generator = deconvnetlib.generator.Generator(
-        database_folder=data_folder,typ='uncoherent',
+        database_folder=data_folder,typ='incoherent',
         grid=None,array=None,size=size,c0=343)
     
     if not args.benchmarks:

@@ -22,13 +22,13 @@ import beamlib.beamlib as beamlib
 
 class Generator():
     
-    def __init__(self,database_folder=None,typ='uncoherent',
+    def __init__(self,database_folder=None,typ='incoherent',
                  grid=None,array=None,size=21,
                  c0=343):
         """ Class used to generate a database
         
         Default parameters will produce a database corresponding to 
-        uncoherent sources placed on a 21 x 21 scanning grid. Signals will be
+        incoherent sources placed on a 21 x 21 scanning grid. Signals will be
         generated for an Underbrink array of 65 microphones with diameter
         of 1.0m, placed 1.2 meters away from the focal plan.
         
@@ -39,7 +39,7 @@ class Generator():
                 Optional, default (None) will consider subfolder `database`
                 of current working folder.
             
-            type: type of sources. Only 'tonal' and 'uncoherence' monopoles
+            type: type of sources. Only 'tonal' and 'incoherence' monopoles
                 are available
             
             grid: scanning grid. Either an instance of a Beamlib's grid object
@@ -78,8 +78,8 @@ class Generator():
             array.export(f'{self.database_folder}/array.xml')
         self.array = array
         
-        if typ == 'uncoherent':
-            self.signal_generator = beamlib.signal.UncoherentMonopole(
+        if typ == 'incoherent':
+            self.signal_generator = beamlib.signal.IncoherentMonopole(
                 array=array,sources=[grid.coordinates[0,:]],
                 c0=c0,amplitudes=1.0,
                 )

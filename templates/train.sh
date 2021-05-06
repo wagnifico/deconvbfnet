@@ -8,7 +8,7 @@ conda activate deconvnet
 
 LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 
-database_name='Underbrink65_z120cm_Uncoherent_1to10'
+database_name='Underbrink65_z120cm_Incoherent_1to10_21x21'
 workers=20
 
 case='test'

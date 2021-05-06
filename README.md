@@ -82,7 +82,7 @@ cd __cache__
 bash ../templates/minimal.sh
 ```
 
-Script `install.sh` creates a conda env and `minimal` runs a complete of a small training, from database generation to testing.
+Script `install.sh` creates a conda env and `minimal` runs all steps of a small training, from database generation to testing.
 
 ### Generating the database
 

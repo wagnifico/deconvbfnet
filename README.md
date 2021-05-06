@@ -54,7 +54,7 @@ Wagner Gonçalves Pinto
 Due to the presence of a git-submodule, one must add the recursive flag when cloning the repository:
 
 ```shell
-git clone git@gitlab.com:daep-ia/deconvnet.git --recursive
+git clone <this repo> --recursive
 ```
 
 It is also possible to get the sub-module after cloning the main repository: `git submodule update --init`
@@ -72,6 +72,17 @@ conda env create -f conda_env.yml --verbose
 Folder [deconvnetlib](deconvnetlib) contains the DeconvNet implementation and scripts associated with the database generation and loading. Neural network architecture is defined in [deconvnetlib/network.py](deconvnetlib/network.py). Folder [beamlib](beamlib) is a git-submodule of a library used for beamforming.
 
 Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script. Example of calls and a description of the flags are presented next. More elaborate scripts can be found in the [templates](templates) folder.
+
+For a sample, you can run (from this folder):
+
+```shell
+bash templates/install.sh
+mkdir __cache__
+cd __cache__
+bash ../templates/minimal.sh
+```
+
+Script `install.sh` creates a conda env and `minimal` runs a complete of a small training, from database generation to testing.
 
 ### Generating the database
 

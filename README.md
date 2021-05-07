@@ -51,7 +51,7 @@ Wagner Gonçalves Pinto
 
 ## Installing dependencies
 
-Due to the presence of a git-submodule, one must add the recursive flag when cloning the repository:
+Due to the presence of a git-submodule, you must add the recursive flag when cloning the repository:
 
 ```shell
 git clone <this repo> --recursive
@@ -73,7 +73,7 @@ Folder [deconvnetlib](deconvnetlib) contains the DeconvNet implementation and sc
 
 Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script. Example of calls and a description of the flags are presented next. More elaborate scripts can be found in the [templates](templates) folder.
 
-For a sample, you can run (from this folder):
+For a sample training, you can run (from this folder):
 
 ```shell
 bash templates/install.sh
@@ -82,7 +82,7 @@ cd __cache__
 bash ../templates/minimal.sh
 ```
 
-Script `install.sh` creates a conda env and `minimal` runs all steps of a small training, from database generation to testing.
+Script `install.sh` creates a conda env and `minimal.sh` runs all steps of a small training, from database generation to testing.
 
 ### Generating the database
 
@@ -100,7 +100,7 @@ python "${LIB_FOLDER}/generate.py" -n=500 -min=1 -max=1 -workers=9 -filename=val
 python "${LIB_FOLDER}/generate.py" -n=100 -min=1 -max=1 -workers=9 -filename=testing
 ```
 
-| flag | default | comment |
+| flag | default | description |
 |-|-|-|
 | `n` | `1000` | number of cases. |
 | `min` | `1` | minimun number of sources. |
@@ -128,7 +128,7 @@ LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```
 
-| flag | default | comment |
+| flag | default | description |
 |-|-|-|
 | `parameters` | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
 | `deterministic` | `False` | if activated, do a determinisitic run. Beta feature, not available for all functions |
@@ -162,7 +162,7 @@ CUDA_VISIBLE_DEVICES= \
     2>&1 | tee "experiments/${case}/log.testing_${case}"
 ```
 
-| flag | default | comment |
+| flag | default | description |
 |-|-|-|
 | `parameters` | `None` | neural network parameters. It can be either a dictionary with the network parameters or a string with the path to a `*.yml` file containing the dict. Default value uses the template file present in the root folder. |
 | `experiment_folder` | `None` | string with the path where to record the experiment. Default will consider subfolder `experiment` of current working folder.|

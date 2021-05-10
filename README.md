@@ -83,7 +83,7 @@ Script `install.sh` creates a conda env and install Beamlib while `minimal.sh` r
 
 ### Generating the database
 
-Example of shell script used to generate 3 database (training, validation and testing). On each case, 1 source is randomly placed on the scannning grid (21 x 21). System environment variable `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be installed - and should be adapted for each machine.
+Example of shell script used to generate 3 database (training, validation and testing). On each case, 1 source is randomly placed on the scannning grid (21 x 21). The [Beamlib](https://gitlab.com/daep-ia/beamlib) package must be installed, `LIB_FOLDER` indicates the path to this library and should be adapted for each machine.
 
 ```shell
 #!/bin/bash
@@ -140,7 +140,7 @@ CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 
 ### Testing
 
-Example of shell script used to test the trained model and to compare it to classical deconvolution algorithms. The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria. The [https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib](Beamlib) package must be installed.
+Example of shell script used to test the trained model and to compare it to classical deconvolution algorithms. The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria. The [Beamlib](https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib) package must be installed.
 
 ```shell
 #!/bin/bash

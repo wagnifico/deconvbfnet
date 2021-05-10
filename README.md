@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DeconvBFNet
 
 Convolutional neural network used to deconvolute beamforming maps.
@@ -169,3 +170,7 @@ CUDA_VISIBLE_DEVICES= \
 | `array` | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
 | `grid` | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
 | `workers` | `10` | number of subprocesses used for comparing the cases
+=======
+
+test
+>>>>>>> Update README.md

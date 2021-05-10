@@ -51,14 +51,6 @@ Wagner Gonçalves Pinto
 
 ## Installing dependencies
 
-Due to the presence of a git-submodule, you must add the recursive flag when cloning the repository:
-
-```shell
-git clone <this repo> --recursive
-```
-
-It is also possible to get the sub-module after cloning the main repository: `git submodule update --init`
-
 Neural network is implemented using frameworks [PyTorch](https://pytorch.org/) (version 1.8.0) and [PyTorch Lightning](https://www.pytorchlightning.ai/) (1.2.4). File `conda_env.yml` contains the list and versions of the packages used by the library.
 
 To install all dependencies, one may use [conda](https://anaconda.org/):
@@ -67,10 +59,11 @@ To install all dependencies, one may use [conda](https://anaconda.org/):
 conda env create -f conda_env.yml --verbose
 ```
 
+Acoustic beamforming package [Beamlib](https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib) is not required for training a model but necessary if one wants to use the implemented database generation and testing funcionalities.
+
 ## Usage
 
-Folder [deconvnetlib](deconvnetlib) contains the DeconvNet implementation and scripts associated with the database generation and loading. Neural network architecture is defined in [deconvnetlib/network.py](deconvnetlib/network.py). Folder [beamlib](beamlib) is a git-submodule of a library used for beamforming.
-
+Folder [deconvnetlib](deconvnetlib) contains the DeconvNet implementation and scripts associated with the database generation and loading. Neural network architecture is defined in [deconvnetlib/network.py](deconvnetlib/network.py).
 Scripts `generate.py`, `train.py` and `test.py` provide interfaces to performing database generation, neural network training and testing from a shell script. Example of calls and a description of the flags are presented next. More elaborate scripts can be found in the [templates](templates) folder.
 
 For a sample training, you can run (from this folder):
@@ -82,11 +75,11 @@ cd __cache__
 bash ../templates/minimal.sh
 ```
 
-Script `install.sh` creates a conda env and `minimal.sh` runs all steps of a small training, from database generation to testing.
+Script `install.sh` creates a conda env and install Beamlib while `minimal.sh` runs all steps of a small training, from database generation to testing.
 
 ### Generating the database
 
-Example of shell script used to generate 3 database (training, validation and testing). On each case, 1 source is randomly placed on the scannning grid (21 x 21). System environment variable `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be present on it - and should be adapted for each machine.
+Example of shell script used to generate 3 database (training, validation and testing). On each case, 1 source is randomly placed on the scannning grid (21 x 21). System environment variable `LIB_FOLDER` indicates the path to this library - [Beamlib library](https://gitlab.com/daep-ia/beamlib) must be installed - and should be adapted for each machine.
 
 ```shell
 #!/bin/bash
@@ -143,7 +136,7 @@ CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 
 ### Testing
 
-Example of shell script used to test the trained model and to compare it to classical deconvolution algorithms. The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria.
+Example of shell script used to test the trained model and to compare it to classical deconvolution algorithms. The trained model (checkpoint) will be loaded from `./experiments/test/ckpt`, and the inference will be performanced for every data point in database file `./database/testing_f02000Hz.npz` (default database folder is `./database`) and calculate the comparison criteria. The [https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib](Beamlib) package must be installed.
 
 ```shell
 #!/bin/bash

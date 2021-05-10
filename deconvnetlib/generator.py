@@ -5,9 +5,12 @@
 Classes and functions for creating a database of source and beamforming maps.
 
 It uses Beamlib's implementations of the beamforming algorithms to calculate
-the classical beamforming map (input of the neural network) and the
+the conventional beamforming map (input of the neural network) and the
 cross-spectral matrix (CSM), later used to compare the neural network
 results with classical deconvolution methods.
+
+Beamlib is available at:
+    https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib
 
 """
 
@@ -17,7 +20,7 @@ import multiprocessing
 import numpy as np
 
 import deconvnetlib
-import beamlib.beamlib as beamlib
+import beamlib
 
 
 class Generator():

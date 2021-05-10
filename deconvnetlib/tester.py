@@ -5,7 +5,9 @@
 Classes and functions for evaluating the NN model and comparing it with
 classical deconvolution methods.
 
-It uses Beamlib implementations of the deconvolution methods
+It uses Beamlib's implementations of the deconvolution methods
+Beamlib is available at:
+    https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib
 
 """
 
@@ -20,7 +22,7 @@ import torch
 import matplotlib.pyplot as plt
 
 import deconvnetlib
-import beamlib.beamlib as beamlib
+import beamlib
 
 
 def check_glob(func):

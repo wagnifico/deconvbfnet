@@ -13,7 +13,7 @@ matplotlib.use('Agg') # backend only
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 
-import beamlib.beamlib as beamlib
+import beamlib
 
 
 FIGURE_SIZE=(8/2.54,6/2.54)
@@ -44,7 +44,7 @@ def plot_convergence(epochs,train_loss,val_loss):
 def plot_grid(X, Y, A, ax=None, cmap='hot_r'):
     """ Plot array A as a rectangular grid
     
-    A wrapper to beamlibs homonymous function.
+    A wrapper to Beamlib's homonymous function.
     
     ARGUMENTS
     ----------

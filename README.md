@@ -56,10 +56,10 @@ Neural network is implemented using frameworks [PyTorch](https://pytorch.org/) (
 To install all dependencies, one may use [conda](https://anaconda.org/):
 
 ```shell
-conda env create -f conda_env.yml --verbose
+conda env create -f ./dependencies/conda_env.yml --verbose
 ```
 
-Acoustic beamforming package [Beamlib](https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib) is not required for training a model but necessary if one wants to use the implemented database generation and testing funcionalities.
+Acoustic beamforming package [Beamlib](https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib) is not required for training a model but necessary if one wants to use the implemented database generation and testing funcionalities. A wheel of the package is available in the [dependencies](/depdendencies) folder, to install it: `pip install dependencies/Beamlib-0.20-py3-none-any.whl` 
 
 ## Usage
 

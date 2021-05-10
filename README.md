@@ -84,9 +84,9 @@ Example of shell script used to generate 3 database (training, validation and te
 ```shell
 #!/bin/bash
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
-conda activate deconvnet
+conda activate deconvbfnet
 
-LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
+LIB_FOLDER="${HOME}/dev/deeplearning/deconvbfnet"
 
 python "${LIB_FOLDER}/generate.py" -n=1000 -min=1 -max=1 -workers=9 -filename=training
 python "${LIB_FOLDER}/generate.py" -n=500 -min=1 -max=1 -workers=9 -filename=validation
@@ -114,9 +114,9 @@ Example of shell script used to train a model with default parameters (folder, d
 ```shell
 #!/bin/bash
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
-conda activate deconvnet
+conda activate deconvbfnet
 
-LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
+LIB_FOLDER="${HOME}/dev/deeplearning/deconvbfnet"
 
 CUDA_VISIBLE_DEVICES=1 python "${LIB_FOLDER}/train.py" -epochs=50
 ```
@@ -141,9 +141,9 @@ Example of shell script used to test the trained model and to compare it to clas
 ```shell
 #!/bin/bash
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
-conda activate deconvnet
+conda activate deconvbfnet
 
-LIB_FOLDER='/home/daep/w.goncalves/dev/deeplearning/deconvnet'
+LIB_FOLDER='/home/daep/w.goncalves/dev/deeplearning/deconvbfnet'
 case='test'
 # force it to be done in CPU, even if GPU is available
 CUDA_VISIBLE_DEVICES= \

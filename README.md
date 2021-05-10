@@ -1,4 +1,4 @@
-# DeconvNet
+# DeconvBFNet
 
 Convolutional neural network used to deconvolute beamforming maps.
 
@@ -59,7 +59,7 @@ To install all dependencies, one may use [conda](https://anaconda.org/):
 conda env create -f ./dependencies/conda_env.yml --verbose
 ```
 
-Acoustic beamforming package [Beamlib](https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib) is not required for training a model but necessary if one wants to use the implemented database generation and testing funcionalities. A wheel of the package is available in the [dependencies](/depdendencies) folder, to install it: `pip install dependencies/Beamlib-0.20-py3-none-any.whl` 
+Acoustic beamforming package [Beamlib](https://gitlab.isae-supaero.fr/acoustic-beamforming/beamlib) is not required for training a model but necessary if one wants to use the implemented database generation and testing funcionalities. To install it you can either clone the repository or install the package's wheel available in the [dependencies](/depdendencies) folder by running (preferably after activating the dedicated conda environment) `pip install dependencies/Beamlib-0.20-py3-none-any.whl`.
 
 ## Usage
 

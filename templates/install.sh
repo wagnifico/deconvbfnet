@@ -11,4 +11,5 @@ LIB_FOLDER="${HOME}/dev/deeplearning/deconvbfnet"
 conda env create -f "${LIB_FOLDER}/dependencies/conda_env.yml" --verbose
 
 # installing beamlib
+conda activate deconvbfnet
 pip install "${LIB_FOLDER}/dependencies/Beamlib-0.20-py3-none-any.whl" 

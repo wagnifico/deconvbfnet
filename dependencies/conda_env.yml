@@ -1,4 +1,4 @@
-name: deconvnet
+name: deconvbfnet
 channels:
   - defaults
 dependencies:
@@ -63,4 +63,4 @@ dependencies:
     - urllib3==1.26.4
     - werkzeug==1.0.1
     - yarl==1.6.3
-prefix: /users/p20035/goncalve/.conda/envs/deconvnet
+prefix: ~/.conda/envs/deconvnet

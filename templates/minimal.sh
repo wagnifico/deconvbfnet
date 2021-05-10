@@ -9,7 +9,7 @@
 
 # starting conda and the env
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
-LIB_FOLDER="${HOME}/dev/deeplearning/deconvnet"
+LIB_FOLDER="${HOME}/dev/deeplearning/deconvbfnet"
 conda activate deconvnet
 
 date

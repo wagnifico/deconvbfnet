@@ -167,7 +167,5 @@ CUDA_VISIBLE_DEVICES= \
 | `database_format` | `None` | string with the format of the files with the database. Name of the file may include information such as the frequency. Optional, default (None) considers default filenames. |
 | `case_name` | `None` | string with the name of the case to be used as is replaced in the `database_format` attribute |
 | `array` | `None` | filename with the array. By default reads the file `array.xml` in the database folder. |
-| `grid` | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder.
-| `workers` | `10` | number of subprocesses used for comparing the cases
-=======
-
+| `grid` | `None` | filename with the scanning grid. By default reads the file `grid.xml` in the database folder. |
+| `workers` | `10` | number of subprocesses used for comparing the cases. |

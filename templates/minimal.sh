@@ -2,7 +2,7 @@
 
 # Script with an example of a complete training procedure, from
 # database generation to testing. On a quad-core notebook it
-# should take about 7 minutes to run all commands. Generate data around
+# should take about 7 minutes to run all commands. Generate around
 # 90 Mb of data (database + test files).
 
 # Adapt your conda env name and deconvnet repository paths if necessary

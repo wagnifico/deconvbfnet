@@ -1,10 +1,12 @@
 # DeconvBFNet
 
-Convolutional neural network used to deconvolute beamforming maps.
+Convolutional neural network used to deconvolute beamforming maps, as presented in:
+
+> W Gonçalves Pinto, M Bauerheim, and H Parisot-Dupuis. "Deconvoluting acoustic beamforming maps with a deep neural network". *50th International Congress and Exposition on Noise Control Engineering*, August 2021.
+
+If you find this code useful in your research, please consider citing (bibtex reference to be added). 
 
 This work is a part of the POLA3 project.
-
-Wagner Gonçalves Pinto
 
 <table border="1" align="center">
   <thead>

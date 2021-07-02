@@ -149,7 +149,7 @@ Example of shell script used to test the trained model and to compare it to clas
 . "${HOME}/anaconda3/etc/profile.d/conda.sh"
 conda activate deconvbfnet
 
-LIB_FOLDER='/home/daep/w.goncalves/dev/deeplearning/deconvbfnet'
+LIB_FOLDER="${HOME}/dev/deeplearning/deconvbfnet"
 case='test'
 # force it to be done in CPU, even if GPU is available
 CUDA_VISIBLE_DEVICES= \
